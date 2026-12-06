@@ -31,7 +31,13 @@ for url in args:
     print(f"durum={r.status_code} tür={ct} son_adres={r.url} boyut={len(r.content)}")
     if "json" in ct:
         try:
-            print(json.dumps(r.json(), ensure_ascii=False, indent=1)[:6000])
+            data = r.json()
+            print(json.dumps(data, ensure_ascii=False, indent=1)[:6000])
+            dumped = json.dumps(data, ensure_ascii=False)
+            print("JSON içindeki adresler:", sorted(set(re.findall(r"https?://[^\"\\ ]+", dumped)))[:60])
+            if grep:
+                for m in re.finditer(re.escape(grep), dumped, re.I):
+                    print("  ~", dumped[max(0, m.start() - 150): m.end() + 150])
         except ValueError:
             print(r.text[:3000])
         continue

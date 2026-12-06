@@ -73,7 +73,7 @@ sources:
 
   # --- Çok firmalı siteler
   - {name: Savunma Kariyer, kind: aggregator, keep_unknown_companies: true, mode: browser,
-     url: "https://www.savunmakariyer.com"}
+     url: "https://www.savunmakariyer.com/ilanlar"}
   - {name: Kampüsüm s1, kind: aggregator, url: "https://kampusum.co/is-ilanlari"}
   - {name: Kampüsüm s2, kind: aggregator, url: "https://kampusum.co/is-ilanlari?page=2"}
   - {name: Youthall – ASELSAN, kind: aggregator, company: ASELSAN, url: "https://www.youthall.com/tr/aselsan/jobs"}
