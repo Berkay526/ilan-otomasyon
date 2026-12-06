@@ -132,8 +132,17 @@ function ago(iso) {
 const daysTo = iso => Math.ceil((new Date(iso + "T23:59:59") - Date.now()) / 864e5);
 const trDate = iso => iso ? iso.slice(8, 10) + "." + iso.slice(5, 7) + "." + iso.slice(0, 4) : "";
 
-const items = DATA.items.map(it => ({...it, isNew: it.first_seen > newSince,
-  hay: fold([it.title, it.company, it.source, it.publisher].join(" "))}));
+// Aynı ilan birden çok sitede yayınlandıysa (ör. Kampüsüm + Savunma Kariyer) tek kart göster.
+const seenKey = new Map();
+for (const it of DATA.items) {
+  const k = it.kind === "news" ? it.id : fold((it.company || "") + "|" + it.title).replace(/[^a-z0-9|]/g, "");
+  const prev = seenKey.get(k);
+  if (!prev) { seenKey.set(k, {...it, sources: [it.source]}); continue; }
+  prev.sources.push(it.source);
+  if (it.kind === "watch" || (it.active && !prev.active)) seenKey.set(k, {...it, sources: prev.sources});
+}
+const items = [...seenKey.values()].map(it => ({...it, isNew: it.first_seen > newSince,
+  hay: fold([it.title, it.company, ...it.sources, it.publisher].join(" "))}));
 
 function base(it) {
   if (!$("showOff").checked && (!it.active || it.status === "closed")) return false;
@@ -169,7 +178,7 @@ function render() {
     return `<li class="it ${it.isNew ? "isnew" : ""} ${(!it.active || it.status === "closed") ? "off" : ""}">
       <a class="t" href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.title)}</a>
       <div class="side"><button class="x" data-hide="${esc(it.id)}" title="${hidden.has(it.id) ? "Geri getir" : "Gizle"}">${hidden.has(it.id) ? "↺" : "×"}</button></div>
-      <div class="sub">${who ? `<b>${esc(who)}</b>` : ""}${badges}<span>· ${esc(it.source)} · ${ago(it.published || it.first_seen)}</span></div>
+      <div class="sub">${who ? `<b>${esc(who)}</b>` : ""}${badges}<span>· ${esc([...new Set(it.sources)].join(", "))} · ${ago(it.published || it.first_seen)}</span></div>
     </li>`;
   }).join("") : `<li class="empty">Bu filtrede ilan yok.</li>`;
 

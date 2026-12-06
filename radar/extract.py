@@ -145,7 +145,7 @@ def extract_page(html: str, url: str) -> dict:
         t.decompose()
     h1 = soup.find("h1")
     title = _clean(h1.get_text(" ")) if h1 else _clean(soup.title.get_text(" ") if soup.title else "")
-    return {"title": title or url, "url": url, "context": _clean(soup.get_text(" "))[:3000]}
+    return {"title": title or url, "url": url, "context": _clean(soup.get_text(" "))[:30000]}
 
 
 def extract_rss(xml_text: str) -> list[dict]:

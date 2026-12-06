@@ -245,14 +245,16 @@ def to_records(src: dict, raw: list[dict], clf: Classifier, settings: dict) -> l
 UPDATABLE = ("title", "url", "company", "tags", "student", "field", "status", "deadline", "publisher")
 
 
-def merge(state: dict, src: dict, records, via, err, fail_alert: int):
+def merge(state: dict, src: dict, records, via, err, fail_alert: int, n_raw: int = 0):
     now = store.now_iso()
     name = src["name"]
     ss = state["sources"].setdefault(name, {"fails": 0, "seeded": False})
     ss.update(url=src["url"], kind=src["kind"], last_run=now)
     new, reopened, health = [], [], []
 
-    suspicious = (not err and not records and ss.get("count", 0) >= 3 and src["kind"] != "news")
+    # Sayfa neredeyse boş geldiyse (önceden ilan vardı) yapı bozulmuş olabilir: ilanları kapatma.
+    suspicious = (not err and not records and n_raw < 5 and ss.get("count", 0) >= 3
+                  and src["kind"] not in ("news", "watch"))
     if err or suspicious:
         ss["fails"] = ss.get("fails", 0) + 1
         ss["last_error"] = err or "0 ilan bulundu (önceden vardı) - sayfa yapısı değişmiş olabilir"
@@ -359,7 +361,7 @@ def main(argv=None):
     for s in sources:
         raw, via, err = process(s)
         recs = to_records(s, raw, clf, settings) if raw else []
-        n, r, h = merge(state, s, recs, via, err, settings.get("fail_alert_after", 3))
+        n, r, h = merge(state, s, recs, via, err, settings.get("fail_alert_after", 3), len(raw))
         all_new += n
         all_reopen += r
         all_health += h
