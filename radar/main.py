@@ -21,7 +21,7 @@ from urllib.parse import quote_plus
 
 import yaml
 
-from . import apis, notify, render, store
+from . import notify, render, store
 from .extract import extract_html, extract_page, extract_rss, item_id, norm_url, visible_text
 from .fetch import Browser, http_get
 from .text import Classifier, find_deadline, fold
@@ -57,8 +57,6 @@ def build_sources(cfg: dict) -> list[dict]:
 # ---------------------------------------------------------------- çekme ve ayıklama
 def parse(src: dict, body: str) -> list[dict]:
     """Ham sayfa/akış -> aday öğeler."""
-    if src["mode"] == "api":
-        return body  # zaten öğe listesi
     if src["mode"] == "rss":
         return extract_rss(body)
     if src["kind"] == "watch":
@@ -79,11 +77,6 @@ def _err(e: Exception) -> str:
 
 def fetch_http(src: dict, min_links: int, min_text: int, timeout: int):
     """(gövde, yöntem, hata, tarayıcı_gerekli_mi)"""
-    if src["mode"] == "api":
-        try:
-            return apis.FETCHERS[src["api"]](src, timeout), "api", None, False
-        except Exception as e:  # noqa: BLE001
-            return None, "api", _err(e), False
     try:
         body = http_get(src["url"], timeout)
     except Exception as e:  # noqa: BLE001 - her türlü ağ hatası kaynak hatasıdır
@@ -315,7 +308,7 @@ def main(argv=None):
             for r in recs:
                 print(f"  {'*' if r['student'] else ' '} {r['title'][:90]}  {r['tags']} {r['status']}"
                       f" {r['deadline'] or ''}\n      {r['url']}")
-            if args.dump and results[s["name"]][0] and s["mode"] not in ("api",):
+            if args.dump and results[s["name"]][0]:
                 body = results[s["name"]][0]
                 print(f"--- son adres: {s.get('_final_url')}\n--- JSON istekleri:")
                 for x in s.get("_xhr", [])[:40]:

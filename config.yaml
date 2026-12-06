@@ -67,9 +67,9 @@ sources:
   # göstermiyor; ROKETSAN/HAVELSAN portalları GitHub sunucularından açılmıyor. Bu firmaların ilanları
   # Savunma Kariyer, Youthall, Kampüsüm ve haber akışından geliyor.
 
-  # --- Savunma Kariyer: sitenin kendi JSON API'si (550+ ilan, tüm savunma firmaları)
-  - {name: Savunma Kariyer, kind: aggregator, mode: api, api: savunmakariyer,
-     url: "https://www.savunmakariyer.com/ilanlar", keep_unknown_companies: true, locations: [Ankara]}
+  # --- Savunma Kariyer: ilan listesi sayfası (en son güncellenen ilanlar üstte; her taramada yeniler yakalanır)
+  - {name: Savunma Kariyer, kind: aggregator, mode: browser, url: "https://www.savunmakariyer.com/ilanlar",
+     keep_unknown_companies: true, locations: [Ankara]}
 
   # --- Çok firmalı siteler
   - {name: Kampüsüm s1, kind: aggregator, url: "https://kampusum.co/is-ilanlari"}
