@@ -3,10 +3,12 @@
 Ankara'daki savunma, elektrik ve elektronik firmalarının **staj, aday mühendis, yarı zamanlı ve yeni mezun** ilanlarını tek panoda toplar. Yeni bir ilan çıktığında ya da sezonluk bir programın başvurusu açıldığında telefonuna bildirim gönderir.
 
 **Nereye bakar:**
-- **Firma kariyer sayfaları:** ASELSAN, TUSAŞ, ROKETSAN, HAVELSAN, STM, FNSS
-- **Toplayıcı siteler:** Savunma Kariyer, Kampüsüm ve Youthall firma sayfaları
-- **Sezonluk program sayfaları:** a Yetenek, StarTeaM, SKY, TEI, Enerjisa Young Energy/ENTER/SPARK… Bu sayfalarda başvuru durumu "kapalı"dan "açık"a geçtiğinde ya da yeni bir son başvuru tarihi göründüğünde bildirim gelir.
-- **Google Haberler:** "X aday mühendislik programı başvuruları başladı" türünden duyurular. LinkedIn ve Instagram'da yapılan duyurular da çoğu zaman haber sitelerine düşer.
+- **Savunma Kariyer:** Savunma sanayisi firmalarının (ASELSAN, TUSAŞ, ROKETSAN, HAVELSAN, STM…) ilan sayfası. En son güncellenen ilanlar en üstte durur, her taramada yenileri yakalanır.
+- **Youthall:** ASELSAN, TUSAŞ, FNSS, TEI ve Enerjisa'nın ilanları ve yetenek programları. Bu sayfalarda görünen her program sayfası **otomatik olarak izlenir**: başvurusu "henüz başlamadı" durumundan açığa geçtiğinde ya da yeni bir son başvuru tarihi göründüğünde bildirim gelir.
+- **Kampüsüm:** Yalnızca takip edilen firmaların ilanları.
+- **Google Haberler:** "X aday mühendislik programı başvuruları başladı" türünden duyurular.
+
+Firmaların kendi kariyer portalları taranmıyor. ASELSAN, FNSS ve TUSAŞ'ın portalları giriş istiyor; ROKETSAN ve HAVELSAN'ınkiler ise GitHub sunucularından açılmıyor. Bu firmaların ilanları yukarıdaki sitelerde yayınlandığı için oradan yakalanıyor.
 
 ## Kurulum (GitHub, yaklaşık 10 dakika, ücretsiz)
 
@@ -57,7 +59,7 @@ Yeni bir kaynağı denemek için şunu çalıştır:
 python -m radar --debug "Yeni Firma"
 ```
 
-Bu komut kaynaktan ne bulduğunu listeler ama hiçbir şeyi kaydetmez.
+Bu komut kaynaktan ne bulduğunu listeler ama hiçbir şeyi kaydetmez. Aynı denemeyi GitHub sunucusundan yapmak için: Actions → **radar-debug** → Run workflow.
 
 Sistem siteye özel ayrıştırıcı kullanmaz. Sayfadaki bağlantıları ve kartları genel kurallarla toplar, sonra anahtar kelimelerle süzer. Bu yüzden siteler tasarım değiştirdiğinde genellikle bozulmaz. Bir site JavaScript ile yükleniyorsa sistem bunu fark edip otomatik olarak gerçek bir tarayıcıya (Chromium) geçer.
 
