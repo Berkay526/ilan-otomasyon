@@ -256,6 +256,7 @@ def main(argv=None):
             sys.exit(f"'{args.debug}' adlı kaynak yok")
 
     browser = Browser(settings.get("timeout", 25))
+    browser.debug = bool(args.debug and args.dump)
     try:
         results = fetch_all(sources, state, settings, browser)
     finally:
@@ -284,7 +285,7 @@ def main(argv=None):
                 body = results[s["name"]][0]
                 print(f"--- son adres: {s.get('_final_url')}\n--- JSON istekleri:")
                 for x in s.get("_xhr", [])[:40]:
-                    print("    " + x[:200])
+                    print("    " + x[:2200])
                 print("--- metin:\n" + visible_text(body)[:2500])
                 print("--- bağlantılar:")
                 for r in (extract_html(body, s["url"]) if s["mode"] != "rss" else [])[:120]:

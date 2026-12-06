@@ -32,6 +32,7 @@ class Browser:
         self.available = True
         self.last_xhr: list[str] = []  # --debug için: sayfanın çağırdığı JSON API adresleri
         self.last_url = None
+        self.debug = False
 
     def _start(self):
         try:
@@ -53,10 +54,11 @@ class Browser:
                   if route.request.resource_type in ("image", "font", "media") else route.continue_())
         page = ctx.new_page()
         self.last_xhr = []
+        json_resps = []
 
         def on_resp(r):
             if r.request.resource_type in ("xhr", "fetch") and "json" in (r.headers.get("content-type") or ""):
-                self.last_xhr.append(f"{r.status} {r.url}")
+                json_resps.append(r)
         page.on("response", on_resp)
         try:
             page.goto(url, wait_until="domcontentloaded", timeout=self.timeout_ms)
@@ -69,7 +71,19 @@ class Browser:
                 page.mouse.wheel(0, 4000)
                 page.wait_for_timeout(600)
             self.last_url = page.url
-            return page.content()
+            html = page.content()
+            if self.debug:
+                for r in json_resps:
+                    line = f"{r.status} {r.request.method} {r.url}"
+                    if r.request.post_data:
+                        line += f"\n        GÖVDE: {r.request.post_data[:400]}"
+                    if any(k in r.url.lower() for k in ("job", "ilan", "position", "posting", "career")):
+                        try:
+                            line += f"\n        YANIT: {r.text()[:1500]}"
+                        except Exception:  # noqa: BLE001
+                            pass
+                    self.last_xhr.append(line)
+            return html
         finally:
             ctx.close()
 

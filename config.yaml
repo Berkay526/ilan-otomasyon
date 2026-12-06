@@ -64,7 +64,7 @@ companies:
 #   mode: auto (önce hızlı HTTP, boş gelirse tarayıcı) | html | browser
 sources:
   # --- Firma kariyer sayfaları
-  - {name: ASELSAN – Kariyer, company: ASELSAN, url: "https://www.aselsan.com/tr/kariyer"}
+  - {name: ASELSAN – Kariyer, company: ASELSAN, mode: browser, url: "https://akariyer.aselsan.com"}
   - {name: TUSAŞ – Kariyer, company: TUSAŞ, url: "https://kariyer.tusas.com"}
   - {name: ROKETSAN – Kariyer Portalı, company: ROKETSAN, url: "https://ikbasvuru.roketsan.com.tr"}
   - {name: HAVELSAN – Kariyer, company: HAVELSAN, url: "https://www.havelsan.com.tr/kariyer"}
