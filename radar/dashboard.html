@@ -22,6 +22,8 @@
   header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
   .meta { color: var(--muted); font-size: 13px; }
+  .meta a { color: var(--accent); text-decoration: none; margin-right: 12px; }
+  .meta a:hover { text-decoration: underline; }
   .summary { margin: 6px 0 18px; color: var(--muted); }
   .summary b { color: var(--ink); }
   .controls { display: grid; gap: 10px; margin-bottom: 16px; }
@@ -68,7 +70,7 @@
 <div class="wrap">
   <header>
     <h1>İlan Radarı</h1>
-    <span class="meta" id="updated"></span>
+    <span class="meta"><span id="cal"></span><span id="updated"></span></span>
   </header>
   <p class="summary" id="summary"></p>
 
@@ -205,6 +207,11 @@ function renderHealth() {
 const companies = [...new Set(items.filter(i => i.company).map(i => i.company))].sort((a, b) => a.localeCompare(b, "tr"));
 $("company").insertAdjacentHTML("beforeend", companies.map(c => `<option>${esc(c)}</option>`).join(""));
 $("updated").textContent = "Son tarama: " + ago(DATA.generated);
+if (location.protocol.startsWith("http")) {
+  const ics = location.host + location.pathname.replace(/[^/]*$/, "") + "takvim.ics";
+  $("cal").innerHTML = `<a href="https://calendar.google.com/calendar/r?cid=${encodeURIComponent("webcal://" + ics)}" target="_blank" rel="noopener" title="Son başvuru tarihlerini Google Takvim'e abone et">📅 Google Takvim'e ekle</a>` +
+    `<a href="webcal://${esc(ics)}" title="Apple Takvim / Outlook">Diğer takvimler</a>`;
+}
 for (const id of ["onlyField", "showAll", "showOff"]) { $(id).checked = store.get(id, false); }
 document.addEventListener("input", e => {
   if (["onlyField", "showAll", "showOff"].includes(e.target.id)) store.set(e.target.id, e.target.checked);

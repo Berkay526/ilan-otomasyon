@@ -21,7 +21,7 @@ from urllib.parse import quote_plus
 
 import yaml
 
-from . import notify, render, store
+from . import ics, notify, render, store
 from .extract import extract_html, extract_page, extract_rss, item_id, norm_url, visible_text
 from .fetch import Browser, http_get
 from .text import Classifier, find_deadline, fold
@@ -291,6 +291,40 @@ def merge(state: dict, src: dict, records, via, err, fail_alert: int, n_raw: int
     return new, reopened, health
 
 
+# ---------------------------------------------------------------- son tarih zenginleştirme
+def enrich_deadlines(state: dict, settings: dict) -> int:
+    """Listede son başvuru tarihi görünmeyen öğrenci ilanlarının detay sayfasına bir kez girip
+    tarihi oradan okur (takvim için). Her ilan en fazla haftada bir kontrol edilir."""
+    now = datetime.now(timezone.utc)
+    week = timedelta(days=7)
+    cands = [it for it in state["items"].values()
+             if it.get("student") and it.get("active") and not it.get("deadline")
+             and it.get("kind") in ("official", "aggregator") and it["url"].startswith("http")
+             and not (store.parse_iso(it.get("detail_checked")) and now - store.parse_iso(it["detail_checked"]) < week)]
+    cands = cands[: settings.get("detail_max", 15)]
+    if not cands:
+        return 0
+    timeout = settings.get("timeout", 25)
+    browser, found = Browser(timeout), 0
+    try:
+        for it in cands:
+            it["detail_checked"] = store.now_iso()
+            try:
+                text = visible_text(http_get(it["url"], timeout))
+                if len(text) < settings.get("browser_min_text", 400) or "selectedJob=" in it["url"]:
+                    text = visible_text(browser.render(it["url"]))  # JS ile dolan detay sayfası
+            except Exception as e:  # noqa: BLE001
+                log.info("Detay okunamadı %s: %s", it["url"][:80], _err(e))
+                continue
+            dl = find_deadline(text)
+            if dl:
+                it["deadline"] = dl
+                found += 1
+    finally:
+        browser.close()
+    return found
+
+
 # ---------------------------------------------------------------- giriş noktası
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="radar", description="Staj / aday mühendis ilan radarı")
@@ -382,10 +416,15 @@ def main(argv=None):
     for iid in [i for i, it in state["items"].items() if it["source"] not in names and it["kind"] != "news"]:
         del state["items"][iid]
 
+    n_dl = enrich_deadlines(state, settings)
+    if n_dl:
+        log.info("Detay sayfalarından %d son başvuru tarihi bulundu", n_dl)
     removed = store.prune(state, settings.get("stale_days", 45), cfg.get("news", {}).get("keep_days", 21))
     state["last_run"] = store.now_iso()
     store.save(state, Path(args.state))
     render.write(state, Path(args.out))
+    n_cal = ics.write(state, Path(args.out).with_name("takvim.ics"))
+    log.info("Takvim: %d son başvuru tarihi", n_cal)
     log.info("Bitti: %d yeni, %d yeniden açılan, %d silinen. Pano: %s",
              len(uniq_new), len(all_reopen), removed, args.out)
 

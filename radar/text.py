@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+from datetime import date
 from dataclasses import dataclass, field
 
 _FOLD = str.maketrans({
@@ -87,27 +88,38 @@ _MONTHS = {
 _DL_ANCHOR = re.compile(r"(son basvuru|son gun|bitis tarihi|deadline|kapanis)")
 _NUM_DATE = re.compile(r"\b(\d{1,2})[./-](\d{1,2})[./-](20\d{2})\b")
 _TXT_DATE = re.compile(r"\b(\d{1,2}) (" + "|".join(_MONTHS) + r")(?: (20\d{2}))?\b")
+# "14 Aralık'ta sona erecek", "26 Kasım'a kadar", "31.03.2026 tarihine kadar"
+_BEFORE_END = re.compile(r"\b(\d{1,2})(?:[./-](\d{1,2})[./-](20\d{2})| (" + "|".join(_MONTHS)
+                         + r")(?: (20\d{2}))?)[' ]?\w{0,8} (?:tarihine kadar|kadar|sona er|son gun)")
 
 
-def find_deadline(text: str, default_year: int) -> str | None:
-    """'Son başvuru: 14.10.2026' / 'son gün 26 Kasım' gibi ifadelerden ISO tarih çıkarır."""
-    t = fold(text)
-    m = _DL_ANCHOR.search(t)
-    if not m:
+def _iso(day: int, mon: int, yr: int | None, today: date) -> str | None:
+    if not (1 <= day <= 31 and 1 <= mon <= 12):
         return None
-    window = t[m.end(): m.end() + 60]
-    d = _NUM_DATE.search(window)
+    if yr is None:  # yıl yazmıyorsa: geçmiş aylar gelecek yıla aittir (Aralık'ta "15 Ocak" = gelecek yıl)
+        yr = today.year + (1 if mon < today.month - 1 else 0)
     try:
+        return date(yr, mon, day).isoformat()
+    except ValueError:
+        return None
+
+
+def find_deadline(text: str, default_year: int | None = None) -> str | None:
+    """'Son başvuru: 14.10.2026', 'son gün 26 Kasım', '14 Aralık'ta sona erecek' -> ISO tarih."""
+    t = fold(text)
+    today = date.today()
+    m = _DL_ANCHOR.search(t)
+    if m:
+        window = t[m.end(): m.end() + 60]
+        d = _NUM_DATE.search(window)
         if d:
-            day, mon, yr = int(d.group(1)), int(d.group(2)), int(d.group(3))
-        else:
-            d = _TXT_DATE.search(window)
-            if not d:
-                return None
-            day, mon = int(d.group(1)), _MONTHS[d.group(2)]
-            yr = int(d.group(3)) if d.group(3) else default_year
-        if 1 <= day <= 31 and 1 <= mon <= 12:
-            return f"{yr:04d}-{mon:02d}-{day:02d}"
-    except (ValueError, KeyError):
-        pass
+            return _iso(int(d.group(1)), int(d.group(2)), int(d.group(3)), today)
+        d = _TXT_DATE.search(window)
+        if d:
+            return _iso(int(d.group(1)), _MONTHS[d.group(2)], int(d.group(3)) if d.group(3) else None, today)
+    d = _BEFORE_END.search(t)
+    if d:
+        if d.group(2):
+            return _iso(int(d.group(1)), int(d.group(2)), int(d.group(3)), today)
+        return _iso(int(d.group(1)), _MONTHS[d.group(4)], int(d.group(5)) if d.group(5) else None, today)
     return None
