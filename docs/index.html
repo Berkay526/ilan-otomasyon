@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>İlan Radarı</title>
+<style>
+  :root {
+    --bg: #f6f6f3; --card: #fff; --ink: #1b1d21; --muted: #6b6f76; --line: #e4e3de;
+    --accent: #1f5fd1; --accent-soft: #e6eefc; --new: #0f8a5f; --new-soft: #e2f5ec;
+    --warn: #c2410c; --warn-soft: #fdeee4; --star: #b7791f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #131417; --card: #1c1e22; --ink: #e8e8e6; --muted: #9a9ea6; --line: #2c2f35;
+      --accent: #7aa7ff; --accent-soft: #1f2a40; --new: #4fd1a1; --new-soft: #15302a;
+      --warn: #ff9a5c; --warn-soft: #3a241a; --star: #f0b54a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 24px 16px 64px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+  .meta { color: var(--muted); font-size: 13px; }
+  .summary { margin: 6px 0 18px; color: var(--muted); }
+  .summary b { color: var(--ink); }
+  .controls { display: grid; gap: 10px; margin-bottom: 16px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  input[type=search], select { font: inherit; padding: 8px 10px; border: 1px solid var(--line);
+    border-radius: 8px; background: var(--card); color: var(--ink); }
+  input[type=search] { flex: 1 1 240px; }
+  .chip { font: inherit; font-size: 13px; padding: 5px 11px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+  .chip[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chip .n { opacity: .7; margin-left: 4px; }
+  label.tog { font-size: 13px; color: var(--muted); display: inline-flex; gap: 5px; align-items: center; cursor: pointer; }
+  ul.list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  li.it { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px;
+    display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
+  li.it.isnew { border-left: 3px solid var(--new); }
+  li.it.off { opacity: .55; }
+  .t { font-weight: 600; color: var(--ink); text-decoration: none; }
+  .t:hover { color: var(--accent); text-decoration: underline; }
+  .sub { grid-column: 1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+  .b { font-size: 12px; padding: 1px 7px; border-radius: 5px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+  .b.new { background: var(--new-soft); color: var(--new); font-weight: 600; }
+  .b.dl { background: var(--warn-soft); color: var(--warn); }
+  .b.gray { background: var(--line); color: var(--muted); }
+  .star { color: var(--star); }
+  .side { grid-row: 1 / span 2; grid-column: 2; display: flex; align-items: start; }
+  .x { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1; padding: 2px 4px; }
+  .x:hover { color: var(--ink); }
+  .empty { text-align: center; color: var(--muted); padding: 40px 0; }
+  details { margin-top: 28px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+  summary { cursor: pointer; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+  .ok { background: var(--new); } .bad { background: var(--warn); } .na { background: var(--muted); }
+  .err { color: var(--warn); font-size: 12px; }
+  a.plain { color: var(--accent); }
+  .foot { margin-top: 10px; font-size: 13px; color: var(--muted); }
+  .foot button { font: inherit; border: 0; background: none; color: var(--accent); cursor: pointer; padding: 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>İlan Radarı</h1>
+    <span class="meta" id="updated"></span>
+  </header>
+  <p class="summary" id="summary"></p>
+
+  <div class="controls">
+    <div class="row">
+      <input type="search" id="q" placeholder="Ara: firma, pozisyon, RF, gömülü…">
+      <select id="company"><option value="">Tüm firmalar</option></select>
+    </div>
+    <div class="row" id="chips"></div>
+    <div class="row">
+      <label class="tog"><input type="checkbox" id="onlyField"> <span class="star">★</span> Sadece alanımla ilgili</label>
+      <label class="tog"><input type="checkbox" id="showAll"> Öğrenci dışı ilanları da göster</label>
+      <label class="tog"><input type="checkbox" id="showOff"> Kapanan / kaldırılanları göster</label>
+    </div>
+  </div>
+
+  <ul class="list" id="list"></ul>
+  <div class="foot" id="foot"></div>
+
+  <details id="health">
+    <summary id="hsum">Kaynak durumu</summary>
+    <table><thead><tr><th>Kaynak</th><th>İlan</th><th>Yöntem</th><th>Son başarılı</th></tr></thead>
+      <tbody id="htable"></tbody></table>
+  </details>
+</div>
+
+<script>
+const DATA = {"generated": null, "items": [], "sources": []};
+const CATS = [
+  ["ilan", "İlanlar", it => it.kind !== "news"],
+  ["staj", "Staj", it => it.tags.includes("staj")],
+  ["aday", "Aday Müh. / Program", it => it.tags.includes("aday")],
+  ["yari_zamanli", "Yarı zamanlı", it => it.tags.includes("yari_zamanli")],
+  ["yeni_mezun", "Yeni mezun", it => it.tags.includes("yeni_mezun")],
+  ["news", "Haberler", it => it.kind === "news"],
+];
+const TAG = {staj: "Staj", aday: "Aday/Program", yari_zamanli: "Yarı zamanlı", yeni_mezun: "Yeni mezun"};
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("radar." + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("radar." + k, JSON.stringify(v)); } catch {} },
+};
+const prevVisit = store.get("lastVisit", null);
+const newSince = prevVisit || new Date(Date.now() - 3 * 864e5).toISOString();
+if (DATA.generated) store.set("lastVisit", DATA.generated);
+let hidden = new Set(store.get("hidden", []));
+let cat = store.get("cat", "ilan");
+let showHidden = false;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const fold = s => String(s || "").replace(/I/g, "ı").replace(/İ/g, "i").toLowerCase()
+  .replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c");
+function ago(iso) {
+  if (!iso) return "—";
+  const m = (Date.now() - new Date(iso)) / 6e4;
+  if (m < 60) return Math.max(1, Math.round(m)) + " dk önce";
+  if (m < 1440) return Math.round(m / 60) + " sa önce";
+  return Math.round(m / 1440) + " gün önce";
+}
+const daysTo = iso => Math.ceil((new Date(iso + "T23:59:59") - Date.now()) / 864e5);
+const trDate = iso => iso ? iso.slice(8, 10) + "." + iso.slice(5, 7) + "." + iso.slice(0, 4) : "";
+
+const items = DATA.items.map(it => ({...it, isNew: it.first_seen > newSince,
+  hay: fold([it.title, it.company, it.source, it.publisher].join(" "))}));
+
+function base(it) {
+  if (!$("showOff").checked && (!it.active || it.status === "closed")) return false;
+  if (it.deadline && daysTo(it.deadline) < 0 && !$("showOff").checked) return false;
+  if (!$("showAll").checked && !it.student) return false;
+  if ($("onlyField").checked && !it.field) return false;
+  const c = $("company").value; if (c && it.company !== c) return false;
+  const q = fold($("q").value.trim()); if (q && !q.split(/\s+/).every(w => it.hay.includes(w))) return false;
+  return true;
+}
+
+function render() {
+  store.set("cat", cat);
+  const pool = items.filter(base);
+  const visiblePool = pool.filter(it => showHidden || !hidden.has(it.id));
+  $("chips").innerHTML = CATS.map(([k, label, fn]) =>
+    `<button class="chip" data-k="${k}" aria-pressed="${k === cat}">${label}<span class="n">${visiblePool.filter(fn).length}</span></button>`).join("");
+  const fn = (CATS.find(c => c[0] === cat) || CATS[0])[2];
+  const list = visiblePool.filter(fn).sort((a, b) =>
+    (b.isNew - a.isNew) || (b.field - a.field) || (b.first_seen || "").localeCompare(a.first_seen || ""));
+
+  $("list").innerHTML = list.length ? list.map(it => {
+    const dl = it.deadline ? daysTo(it.deadline) : null;
+    const badges = [
+      it.isNew ? `<span class="b new">YENİ</span>` : "",
+      it.field ? `<span class="star" title="Alanınla ilgili">★</span>` : "",
+      ...it.tags.map(t => `<span class="b">${TAG[t] || t}</span>`),
+      it.status === "closed" ? `<span class="b gray">başvuru kapalı</span>` : "",
+      !it.active && it.kind !== "news" ? `<span class="b gray">sayfadan kalktı</span>` : "",
+      dl !== null ? `<span class="b ${dl <= 7 ? "dl" : "gray"}">son: ${trDate(it.deadline)}${dl >= 0 && dl <= 7 ? ` (${dl} gün)` : ""}</span>` : "",
+    ].join("");
+    const who = it.kind === "news" ? [it.company, it.publisher].filter(Boolean).join(" · ") : (it.company || "");
+    return `<li class="it ${it.isNew ? "isnew" : ""} ${(!it.active || it.status === "closed") ? "off" : ""}">
+      <a class="t" href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.title)}</a>
+      <div class="side"><button class="x" data-hide="${esc(it.id)}" title="${hidden.has(it.id) ? "Geri getir" : "Gizle"}">${hidden.has(it.id) ? "↺" : "×"}</button></div>
+      <div class="sub">${who ? `<b>${esc(who)}</b>` : ""}${badges}<span>· ${esc(it.source)} · ${ago(it.published || it.first_seen)}</span></div>
+    </li>`;
+  }).join("") : `<li class="empty">Bu filtrede ilan yok.</li>`;
+
+  const nHidden = pool.filter(it => hidden.has(it.id)).length;
+  $("foot").innerHTML = nHidden ? `${nHidden} gizli ilan · <button id="toggleHidden">${showHidden ? "gizle" : "göster"}</button>` : "";
+  const st = items.filter(it => it.student && it.active && it.status !== "closed" && it.kind !== "news");
+  const nNew = st.filter(it => it.isNew).length;
+  $("summary").innerHTML = `<b>${st.length}</b> açık öğrenci ilanı · <b>${nNew}</b> yeni${prevVisit ? " (son ziyaretinden beri)" : ""} · <b>${st.filter(i => i.field).length}</b> alanınla ilgili`;
+}
+
+function renderHealth() {
+  const s = DATA.sources;
+  const bad = s.filter(x => x.fails > 0);
+  $("hsum").textContent = `Kaynak durumu — ${s.length - bad.length}/${s.length} sorunsuz`;
+  if (bad.length) $("health").open = true;
+  $("htable").innerHTML = s.map(x => `<tr>
+    <td><span class="dot ${x.fails ? "bad" : x.last_ok ? "ok" : "na"}"></span><a class="plain" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>
+      ${x.last_error ? `<div class="err">${esc(x.last_error)}${x.fails > 1 ? ` (${x.fails} kez üst üste)` : ""}</div>` : ""}</td>
+    <td>${x.count ?? "—"}</td><td>${esc(x.via || "—")}</td><td>${ago(x.last_ok)}</td></tr>`).join("");
+}
+
+const companies = [...new Set(items.filter(i => i.company).map(i => i.company))].sort((a, b) => a.localeCompare(b, "tr"));
+$("company").insertAdjacentHTML("beforeend", companies.map(c => `<option>${esc(c)}</option>`).join(""));
+$("updated").textContent = "Son tarama: " + ago(DATA.generated);
+for (const id of ["onlyField", "showAll", "showOff"]) { $(id).checked = store.get(id, false); }
+document.addEventListener("input", e => {
+  if (["onlyField", "showAll", "showOff"].includes(e.target.id)) store.set(e.target.id, e.target.checked);
+  render();
+});
+document.addEventListener("click", e => {
+  const chip = e.target.closest(".chip");
+  if (chip) { cat = chip.dataset.k; render(); return; }
+  const h = e.target.closest("[data-hide]");
+  if (h) { const id = h.dataset.hide; hidden.has(id) ? hidden.delete(id) : hidden.add(id); store.set("hidden", [...hidden]); render(); return; }
+  if (e.target.id === "toggleHidden") { showHidden = !showHidden; render(); }
+});
+render(); renderHealth();
+</script>
+</body>
+</html>

@@ -1,0 +1,320 @@
+"""İlan Radarı: kaynakları tarar, yeni staj/aday mühendis/yarı zamanlı ilanları bulur,
+bildirim gönderir ve docs/index.html panosunu üretir.
+
+Kullanım:
+  python -m radar                 # tam çalıştırma
+  python -m radar --open          # bitince panoyu tarayıcıda aç
+  python -m radar --debug FNSS    # adı 'FNSS' içeren kaynakların ham çıktısını göster (kaydetmez)
+  python -m radar --no-notify     # bildirim göndermeden çalıştır
+"""
+from __future__ import annotations
+
+import argparse
+import logging
+import sys
+import webbrowser
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from urllib.parse import quote_plus
+
+import yaml
+
+from . import notify, render, store
+from .extract import extract_html, extract_page, extract_rss, item_id, norm_url, visible_text
+from .fetch import Browser, http_get
+from .text import Classifier, find_deadline
+
+log = logging.getLogger("radar")
+ROOT = Path(__file__).resolve().parent.parent
+
+
+# ---------------------------------------------------------------- kaynak listesi
+def build_sources(cfg: dict) -> list[dict]:
+    srcs = [dict(s) for s in cfg.get("sources", []) if s.get("enabled", True)]
+    for s in srcs:
+        s.setdefault("kind", "official")
+        s.setdefault("mode", "auto")
+    news = cfg.get("news", {})
+    if news.get("enabled", True):
+        days = news.get("max_age_days", 10)
+        terms = " OR ".join(news.get("terms", []))
+        names = [c["name"] for c in cfg.get("companies", []) if c.get("news", True)]
+        n = max(1, news.get("group_size", 4))
+        queries = [f"({' OR '.join(chr(34) + x + chr(34) for x in names[i:i + n])}) ({terms})"
+                   for i in range(0, len(names), n)]
+        queries += news.get("extra_queries", [])
+        for i, q in enumerate(queries, 1):
+            srcs.append({
+                "name": f"Haberler #{i}", "kind": "news", "mode": "rss", "query": q,
+                "url": ("https://news.google.com/rss/search?q=" + quote_plus(f"{q} when:{days}d")
+                        + "&hl=tr&gl=TR&ceid=TR:tr"),
+            })
+    return srcs
+
+
+# ---------------------------------------------------------------- çekme ve ayıklama
+def parse(src: dict, body: str) -> list[dict]:
+    """Ham sayfa/akış -> aday öğeler."""
+    if src["mode"] == "rss":
+        return extract_rss(body)
+    if src["kind"] == "watch":
+        return [extract_page(body, src["url"])]
+    return extract_html(body, src["url"])
+
+
+def _richness(src, body) -> int:
+    if src["kind"] == "watch":
+        return len(visible_text(body))
+    return len(extract_html(body, src["url"])) * 100 + min(len(visible_text(body)), 99)
+
+
+def _err(e: Exception) -> str:
+    first = str(e).strip().splitlines()[0] if str(e).strip() else ""
+    return f"{type(e).__name__}: {first}"[:200]
+
+
+def fetch_http(src: dict, min_links: int, min_text: int, timeout: int):
+    """(gövde, yöntem, hata, tarayıcı_gerekli_mi)"""
+    try:
+        body = http_get(src["url"], timeout)
+    except Exception as e:  # noqa: BLE001 - her türlü ağ hatası kaynak hatasıdır
+        return None, "http", _err(e), src["mode"] == "auto"
+    if src["mode"] == "rss":
+        return body, "rss", None, False
+    # JS ile dolan sayfalar (SPA) HTTP'de neredeyse boş gelir: o zaman tarayıcıya geç.
+    thin = len(visible_text(body)) < min_text or (
+        src["kind"] != "watch" and len(extract_html(body, src["url"])) < min_links)
+    return body, "http", None, src["mode"] == "auto" and thin
+
+
+def fetch_all(sources, state, settings, browser: Browser):
+    timeout = settings.get("timeout", 25)
+    min_links, min_text = settings.get("browser_min_links", 5), settings.get("browser_min_text", 400)
+    results: dict[str, tuple] = {}
+    # Daha önce tarayıcı gerektirdiği öğrenilen kaynaklar doğrudan tarayıcıya gider.
+    need_browser = [s for s in sources if s["mode"] == "browser"
+                    or (s["mode"] == "auto" and state["sources"].get(s["name"], {}).get("via") == "browser")]
+    nb_names = {s["name"] for s in need_browser}
+    http_srcs = [s for s in sources if s["name"] not in nb_names]
+
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        for src, res in zip(http_srcs, ex.map(lambda s: fetch_http(s, min_links, min_text, timeout), http_srcs)):
+            body, via, err, wants_browser = res
+            results[src["name"]] = (body, via, err)  # tarayıcı da başarısız olursa yedek
+            if wants_browser:
+                need_browser.append(src)
+
+    for src in need_browser:
+        try:
+            body = browser.render(src["url"])
+        except Exception as e:  # noqa: BLE001
+            log.warning("Tarayıcı hatası %s: %s", src["name"], _err(e))
+            if src["name"] not in results or results[src["name"]][2]:
+                results[src["name"]] = (None, "browser", _err(e))
+            continue
+        prev = results.get(src["name"])
+        # Tarayıcı HTTP'den daha azını bulduysa HTTP sonucunu koru.
+        if prev and prev[0] and _richness(src, prev[0]) >= _richness(src, body):
+            continue
+        results[src["name"]] = (body, "browser", None)
+    return results
+
+
+# ---------------------------------------------------------------- süzme
+def to_records(src: dict, raw: list[dict], clf: Classifier, settings: dict) -> list[dict]:
+    year = datetime.now().year
+    url_counts = Counter(norm_url(r["url"]) for r in raw)
+    src_url = norm_url(src["url"])
+    news_cut = datetime.now(timezone.utc) - timedelta(days=settings.get("news_max_age_days", 10))
+    if src["kind"] == "watch":
+        r = raw[0]
+        title = src.get("title") or r["title"]
+        # Durum yazısı ("Başvurular henüz başlamadı") başlığın hemen altında olur; sayfanın
+        # aşağısındaki "benzer ilanlar" kutularındaki "İlan kapandı" yazıları karışmasın.
+        pos = r["context"].find(r["title"])
+        head = r["context"][max(pos, 0): max(pos, 0) + 250]
+        return [{
+            "id": item_id("watch|" + src["url"], "", unique_url=True), "title": title, "url": src["url"],
+            "source": src["name"], "kind": "watch", "company": src.get("company"),
+            "tags": src.get("tags") or clf.tags(f"{title} {head}") or ["aday"], "student": True,
+            "field": clf.is_field(title), "status": "closed" if clf.is_closed(head) else "open",
+            "deadline": find_deadline(r["context"], year), "published": None, "publisher": None,
+        }]
+    out = []
+    for r in raw:
+        title, ctx = r["title"], r["context"]
+        text = f"{title} {ctx}"
+        if clf.is_excluded(text):
+            continue
+        if src["kind"] == "news":
+            tags = clf.tags(title)
+            if not tags:
+                continue
+            pub = store.parse_iso(r.get("published"))
+            if pub and pub < news_cut:
+                continue
+            company = clf.company_of(title)
+        else:
+            tags = clf.tags(text)
+            company = src.get("company") or clf.company_of(text)
+            if src["kind"] == "aggregator":
+                if not company and not src.get("keep_unknown_companies"):
+                    continue
+                if not (tags or clf.is_jobby(title)):
+                    continue
+            elif not (tags or clf.is_jobby(title)):
+                continue  # menü/haber/duyuru bağlantısı
+        n = norm_url(r["url"])
+        out.append({
+            "id": item_id(r["url"], title, unique_url=url_counts[n] == 1 and n != src_url),
+            "title": title, "url": r["url"], "source": src["name"], "kind": src["kind"],
+            "company": company, "tags": tags, "student": bool(tags), "field": clf.is_field(text),
+            "status": "closed" if clf.is_closed(ctx) else "open",
+            "deadline": find_deadline(ctx, year), "published": r.get("published"),
+            "publisher": r.get("publisher"),
+        })
+    # Aynı kimlik iki kez geldiyse ilkini tut.
+    uniq = {}
+    for rec in out:
+        uniq.setdefault(rec["id"], rec)
+    return list(uniq.values())
+
+
+# ---------------------------------------------------------------- durum güncelleme
+UPDATABLE = ("title", "url", "company", "tags", "student", "field", "status", "deadline", "publisher")
+
+
+def merge(state: dict, src: dict, records, via, err, fail_alert: int):
+    now = store.now_iso()
+    name = src["name"]
+    ss = state["sources"].setdefault(name, {"fails": 0, "seeded": False})
+    ss.update(url=src["url"], kind=src["kind"], last_run=now)
+    new, reopened, health = [], [], []
+
+    suspicious = (not err and not records and ss.get("count", 0) >= 3 and src["kind"] != "news")
+    if err or suspicious:
+        ss["fails"] = ss.get("fails", 0) + 1
+        ss["last_error"] = err or "0 ilan bulundu (önceden vardı) - sayfa yapısı değişmiş olabilir"
+        if ss["fails"] == fail_alert:
+            health.append((name, ss["last_error"]))
+        return new, reopened, health
+
+    found = set()
+    items = state["items"]
+    for rec in records:
+        found.add(rec["id"])
+        old = items.get(rec["id"])
+        if old is None:
+            rec.update(first_seen=now, last_seen=now, active=True)
+            items[rec["id"]] = rec
+            if ss.get("seeded") and rec["student"] and rec["status"] == "open":
+                new.append(rec)
+        else:
+            was_closed = old.get("status") == "closed"
+            # Yeni ve ileri tarihli bir son başvuru tarihi = büyük olasılıkla yeni başvuru dönemi.
+            new_deadline = (rec.get("deadline") and rec["deadline"] != old.get("deadline")
+                            and rec["deadline"] >= now[:10])
+            for k in UPDATABLE:
+                if rec.get(k) is not None:
+                    old[k] = rec[k]
+            old.update(last_seen=now, active=True, source=name)
+            if rec["student"] and rec["status"] == "open" and (was_closed or new_deadline):
+                reopened.append(old)
+    if src["kind"] != "news":
+        for it in items.values():
+            if it["source"] == name and it["id"] not in found:
+                it["active"] = False
+    ss.update(seeded=True, fails=0, last_ok=now, last_error=None, count=len(records), via=via)
+    return new, reopened, health
+
+
+# ---------------------------------------------------------------- giriş noktası
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="radar", description="Staj / aday mühendis ilan radarı")
+    ap.add_argument("--config", default=str(ROOT / "config.yaml"))
+    ap.add_argument("--state", default=str(ROOT / "data" / "state.json"))
+    ap.add_argument("--out", default=str(ROOT / "docs" / "index.html"))
+    ap.add_argument("--debug", metavar="AD", help="adında AD geçen kaynakları ayrıntılı göster, kaydetme")
+    ap.add_argument("--no-notify", action="store_true")
+    ap.add_argument("--open", action="store_true", help="bitince panoyu tarayıcıda aç")
+    args = ap.parse_args(argv)
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", datefmt="%H:%M:%S")
+    cfg = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
+    settings = dict(cfg.get("settings", {}))
+    settings["news_max_age_days"] = cfg.get("news", {}).get("max_age_days", 10)
+    clf = Classifier.from_config(cfg)
+    state = store.load(Path(args.state))
+    sources = build_sources(cfg)
+    if args.debug:
+        sources = [s for s in sources if args.debug.lower() in s["name"].lower()]
+        if not sources:
+            sys.exit(f"'{args.debug}' adlı kaynak yok")
+
+    browser = Browser(settings.get("timeout", 25))
+    try:
+        results = fetch_all(sources, state, settings, browser)
+    finally:
+        browser.close()
+
+    def process(s):
+        body, via, err = results[s["name"]]
+        raw = []
+        if not err:
+            try:
+                raw = parse(s, body)
+            except Exception as e:  # noqa: BLE001
+                err = "Ayrıştırma hatası: " + _err(e)
+        return raw, via, err
+
+    if args.debug:
+        for s in sources:
+            raw, via, err = process(s)
+            recs = to_records(s, raw, clf, settings) if raw else []
+            print(f"\n=== {s['name']} [{via}] {s['url']}\n    ham bağlantı: {len(raw)}  süzülmüş: {len(recs)}"
+                  + (f"\n    HATA: {err}" if err else ""))
+            for r in recs:
+                print(f"  {'*' if r['student'] else ' '} {r['title'][:90]}  {r['tags']} {r['status']}"
+                      f" {r['deadline'] or ''}\n      {r['url']}")
+        return
+
+    all_new, all_reopen, all_health = [], [], []
+    for s in sources:
+        raw, via, err = process(s)
+        recs = to_records(s, raw, clf, settings) if raw else []
+        n, r, h = merge(state, s, recs, via, err, settings.get("fail_alert_after", 3))
+        all_new += n
+        all_reopen += r
+        all_health += h
+        log.info("%-32s %-7s %3d ilan%s", s["name"][:32], via, len(recs), f"  HATA: {err}" if err else "")
+
+    # Haberler birden çok sorguda aynı başlıkla gelebilir: bildirimi başlığa göre tekilleştir.
+    seen_titles, uniq_new = set(), []
+    for it in all_new:
+        k = (it["title"].lower(), it.get("company"))
+        if k not in seen_titles:
+            seen_titles.add(k)
+            uniq_new.append(it)
+
+    # Artık yapılandırmada olmayan kaynakları sağlık tablosundan çıkar.
+    names = {s["name"] for s in sources}
+    for gone in [n for n in state["sources"] if n not in names]:
+        del state["sources"][gone]
+
+    removed = store.prune(state, settings.get("stale_days", 45), cfg.get("news", {}).get("keep_days", 21))
+    state["last_run"] = store.now_iso()
+    store.save(state, Path(args.state))
+    render.write(state, Path(args.out))
+    log.info("Bitti: %d yeni, %d yeniden açılan, %d silinen. Pano: %s",
+             len(uniq_new), len(all_reopen), removed, args.out)
+
+    if not args.no_notify:
+        notify.send(uniq_new, all_reopen, all_health)
+    if args.open:
+        webbrowser.open(Path(args.out).resolve().as_uri())
+
+
+if __name__ == "__main__":
+    main()

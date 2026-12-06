@@ -1,0 +1,120 @@
+# İlan Radarı ayarları. Yeni kaynak/kelime eklemek için yalnızca bu dosyayı düzenle.
+# Bir kaynağı denemek için:  python -m radar --debug "kaynak adının bir kısmı"
+
+settings:
+  timeout: 25              # saniye, sayfa başına
+  browser_min_links: 5     # HTTP ile bundan az bağlantı gelirse sayfa JS'li sayılır -> tarayıcı
+  browser_min_text: 400    # HTTP ile bundan az görünür metin gelirse -> tarayıcı
+  stale_days: 45           # sayfadan kalkmış ilan bu kadar gün sonra silinir
+  fail_alert_after: 3      # kaynak üst üste bu kadar kez okunamazsa bildirim gelir
+
+keywords:
+  # Öğrenciye yönelik ilan türleri. Panodaki filtreler bu etiketlerden gelir.
+  # Kurallar: kelime başından eşleşir ("staj" -> "stajyer"); 3 harf ve altı tam kelime ("rf");
+  # Türkçe karakterler fark etmez ("yari zamanli" = "yarı zamanlı"); "re:" ile regex yazılabilir.
+  student:
+    staj: [staj, stajyer, "re:\\bintern(ship)?s?\\b", yaz stajı, uzun dönem staj, uzun donem staj]
+    aday: [aday mühendis, aday çalışan, aday uzman, candidate engineer, genç yetenek, yetenek programı,
+           talent program, starteam, a yetenek, sky experience, sky discover, r-force, paydaş mühendis,
+           gücün kaynağında kariyer, energy youth, young energy, enter genç yetenek]
+    yari_zamanli: [yarı zamanlı, part-time, part time, "re:\\bpart_time\\b", haftada 2 gün, haftada iki gün,
+                   haftada 3 gün, haftada üç gün]
+    yeni_mezun: [yeni mezun, new graduate, new grad, management trainee, mühendis geliştirme, "re:\\bmgp\\b",
+                 0-2 yıl, genç mühendis, junior]
+  # Alanınla ilgili (panoda ★, bildirimde öne alınır).
+  field: [elektrik, elektronik, "re:\\beee\\b", "rf", anten, mikrodalga, microwave, haberleşme, haberlesme,
+          communication, gömülü, embedded, donanım, hardware, fpga, sinyal işleme, signal processing, radar,
+          elektronik harp, "ew", güç elektroniği, power electronics, kart tasarım, "pcb", sayısal tasarım,
+          analog, entegre devre, "asic", "vlsi", sdr, telekom]
+  # Bunları içeren ilanlar tamamen atlanır.
+  exclude: [lise öğrencisi, meslek lisesi, "7+1", işletmede mesleki eğitim, a yetenek lise]
+  # Öğrenci etiketi olmayan bağlantının "ilan" sayılması için başlıkta geçmesi gereken kelimeler
+  # (menü/haber bağlantılarını elemek için).
+  jobby: [mühendis, engineer, uzman, specialist, teknisyen, technician, analist, analyst, developer,
+          geliştirici, tasarım, design, staj, intern, program, yetenek, trainee, araştırmacı, researcher,
+          pozisyon, position, ilan, vacancy, genel başvuru]
+  # Kartta/sayfada bunlar varsa ilan "başvuru kapalı" sayılır (açılınca bildirim gelir).
+  closed: [ilan kapandı, başvurular kapandı, başvuru süresi doldu, süresi doldu, süresi dolmuştur,
+           başvurular henüz başlamadı, henüz başlamadı, başvuru dönemi sona erdi, applications closed]
+
+# Firma adları: toplayıcı sitelerde (Kampüsüm vb.) yalnızca bu firmaların ilanları tutulur,
+# haber aramaları da bu adlarla yapılır (news: false ile haberden çıkarılabilir).
+companies:
+  - {name: ASELSAN}
+  - {name: TUSAŞ, aliases: [TUSAS, TAI, Türk Havacılık ve Uzay]}
+  - {name: ROKETSAN}
+  - {name: HAVELSAN, aliases: [HTR]}
+  - {name: STM, aliases: [STM Savunma, StarTeaM]}
+  - {name: FNSS}
+  - {name: TEI, aliases: [TUSAŞ Motor, TUSAS Motor]}
+  - {name: MKE, aliases: [Makine ve Kimya Endüstrisi]}
+  - {name: Enerjisa, aliases: [Başkent EDAŞ, Baskent Elektrik]}
+  - {name: TÜBİTAK, aliases: [TUBITAK, SAGE, BİLGEM, BILGEM]}
+  - {name: Türksat, aliases: [TURKSAT]}
+  - {name: ASPİLSAN, aliases: [ASPILSAN]}
+  - {name: SDT, aliases: [SDT Uzay]}
+  - {name: Milsoft, news: false}
+  - {name: ASFAT, news: false}
+  - {name: Nurol Makina, news: false}
+
+# Kaynaklar.
+#   kind: official   -> firmanın kendi sayfası (tüm ilanlar alınır)
+#         aggregator -> çok firmalı site (yalnızca yukarıdaki firmalar; keep_unknown_companies: true ile hepsi)
+#         watch      -> tek bir program sayfası: "başvurular açıldı" / yeni son tarih olunca bildirim
+#   mode: auto (önce hızlı HTTP, boş gelirse tarayıcı) | html | browser
+sources:
+  # --- Firma kariyer sayfaları
+  - {name: ASELSAN – Kariyer, company: ASELSAN, url: "https://www.aselsan.com/tr/kariyer"}
+  - {name: TUSAŞ – Kariyer, company: TUSAŞ, url: "https://kariyer.tusas.com"}
+  - {name: ROKETSAN – Kariyer Portalı, company: ROKETSAN, url: "https://ikbasvuru.roketsan.com.tr"}
+  - {name: HAVELSAN – Kariyer, company: HAVELSAN, url: "https://www.havelsan.com.tr/kariyer"}
+  - {name: STM – Kariyer, company: STM, url: "https://www.stm.com.tr/tr/kariyer"}
+  - {name: FNSS – Kariyer, company: FNSS, url: "https://kariyer.fnss.com.tr"}
+
+  # --- Çok firmalı siteler
+  - {name: Savunma Kariyer, kind: aggregator, keep_unknown_companies: true, mode: browser,
+     url: "https://www.savunmakariyer.com"}
+  - {name: Kampüsüm s1, kind: aggregator, url: "https://kampusum.co/is-ilanlari"}
+  - {name: Kampüsüm s2, kind: aggregator, url: "https://kampusum.co/is-ilanlari?page=2"}
+  - {name: Youthall – ASELSAN, kind: aggregator, company: ASELSAN, url: "https://www.youthall.com/tr/aselsan/jobs"}
+  - {name: Youthall – TUSAŞ, kind: aggregator, company: TUSAŞ, url: "https://www.youthall.com/tr/Tusas/jobs"}
+  - {name: Youthall – FNSS, kind: aggregator, company: FNSS, url: "https://www.youthall.com/tr/fnss/jobs"}
+  - {name: Youthall – TEI, kind: aggregator, company: TEI, url: "https://www.youthall.com/tr/TEI/jobs"}
+  - {name: Youthall – Enerjisa Enerji, kind: aggregator, company: Enerjisa, url: "https://www.youthall.com/tr/enerjisaenerji/jobs"}
+  - {name: Youthall – Enerjisa Üretim, kind: aggregator, company: Enerjisa, url: "https://www.youthall.com/tr/enerjisauretim/jobs"}
+
+  # --- Sezonluk programlar (sayfa sabit; açılınca/tarih değişince haber verir)
+  - {name: "Program: ASELSAN a Yetenek Yaz Stajı", kind: watch, company: ASELSAN, tags: [staj],
+     url: "https://www.youthall.com/tr/yetenek-programlari/aselsan-a-yetenek-yaz-staji-programi"}
+  - {name: "Program: STM StarTeaM", kind: watch, company: STM, tags: [staj, aday, yari_zamanli],
+     url: "https://www.youthall.com/tr/yetenek-programlari/stm-starteam-yetenek-programi"}
+  - {name: "Program: TUSAŞ SKY Discover", kind: watch, company: TUSAŞ, tags: [staj],
+     url: "https://www.youthall.com/tr/yetenek-programlari/tusas-turk-havacilik-ve-uzay-sanayii-sky-discover-yaz-staji-programi"}
+  - {name: "Program: TEI Aday Mühendislik", kind: watch, company: TEI, tags: [aday, yari_zamanli],
+     url: "https://www.youthall.com/tr/yetenek-programlari/tei-tusas-gucun-kaynaginda-kariyer-aday-muhendislik-programi"}
+  - {name: "Program: Enerjisa Young Energy", kind: watch, company: Enerjisa, tags: [aday],
+     url: "https://www.youthall.com/tr/talent-programs/enerjisa-enerjisa-young-energy-program"}
+  - {name: "Program: Enerjisa Dağıtım ENTER", kind: watch, company: Enerjisa, tags: [aday, yari_zamanli],
+     url: "https://www.youthall.com/tr/talent-programs/enerjisa-dagitim-sirketleri-enter"}
+  - {name: "Program: Enerjisa SPARK", kind: watch, company: Enerjisa, tags: [staj],
+     url: "https://www.youthall.com/en/talent-programs/enerjisa-enerji-spark"}
+  - {name: "Program: Enerjisa Üretim Energy Youth College", kind: watch, company: Enerjisa, tags: [staj],
+     url: "https://www.youthall.com/tr/yetenek-programlari/enerjisa-uretim-energy-youth-college-uzun-donem-staj-programi"}
+
+  # --- Kapalı örnek: kariyer.net bot koruması kullanabilir; denemek için enabled: true yap.
+  - {name: kariyer.net – Ankara stajyer mühendis, kind: aggregator, enabled: false, mode: browser,
+     url: "https://www.kariyer.net/is-ilanlari/ankara-stajyer-muhendis"}
+
+# Google Haberler RSS: "X aday mühendislik programı başvuruları başladı" türü duyuruları yakalar.
+# Firmalar gruplanıp tek sorguda aranır (az istek). LinkedIn/Instagram duyuruları çoğu zaman buraya düşer.
+news:
+  enabled: true
+  max_age_days: 10
+  keep_days: 21
+  group_size: 4
+  terms: [staj, stajyer, '"aday mühendis"', '"aday mühendislik"', '"yarı zamanlı"', '"genç yetenek"',
+          '"yetenek programı"', '"staj programı"']
+  extra_queries:
+    - '"aday mühendislik programı" başvuru'
+    - '"milli staj programı" başvuru'
+    - 'savunma sanayii staj başvuruları başladı'
