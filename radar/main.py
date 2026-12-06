@@ -119,6 +119,7 @@ def fetch_all(sources, state, settings, browser: Browser):
         if prev and prev[0] and _richness(src, prev[0]) >= _richness(src, body):
             continue
         results[src["name"]] = (body, "browser", None)
+        src["_xhr"], src["_final_url"] = list(browser.last_xhr), browser.last_url
     return results
 
 
@@ -237,6 +238,7 @@ def main(argv=None):
     ap.add_argument("--state", default=str(ROOT / "data" / "state.json"))
     ap.add_argument("--out", default=str(ROOT / "docs" / "index.html"))
     ap.add_argument("--debug", metavar="AD", help="adında AD geçen kaynakları ayrıntılı göster, kaydetme")
+    ap.add_argument("--dump", action="store_true", help="--debug ile: sayfa metnini ve tüm bağlantıları da yaz")
     ap.add_argument("--no-notify", action="store_true")
     ap.add_argument("--open", action="store_true", help="bitince panoyu tarayıcıda aç")
     args = ap.parse_args(argv)
@@ -278,6 +280,15 @@ def main(argv=None):
             for r in recs:
                 print(f"  {'*' if r['student'] else ' '} {r['title'][:90]}  {r['tags']} {r['status']}"
                       f" {r['deadline'] or ''}\n      {r['url']}")
+            if args.dump and results[s["name"]][0]:
+                body = results[s["name"]][0]
+                print(f"--- son adres: {s.get('_final_url')}\n--- JSON istekleri:")
+                for x in s.get("_xhr", [])[:40]:
+                    print("    " + x[:200])
+                print("--- metin:\n" + visible_text(body)[:2500])
+                print("--- bağlantılar:")
+                for r in (extract_html(body, s["url"]) if s["mode"] != "rss" else [])[:120]:
+                    print(f"    {r['title'][:70]!r} -> {r['url'][:140]}")
         return
 
     all_new, all_reopen, all_health = [], [], []

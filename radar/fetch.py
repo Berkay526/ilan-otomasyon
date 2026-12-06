@@ -30,6 +30,8 @@ class Browser:
         self.timeout_ms = timeout * 1000
         self._pw = self._browser = None
         self.available = True
+        self.last_xhr: list[str] = []  # --debug için: sayfanın çağırdığı JSON API adresleri
+        self.last_url = None
 
     def _start(self):
         try:
@@ -50,6 +52,12 @@ class Browser:
         ctx.route("**/*", lambda route: route.abort()
                   if route.request.resource_type in ("image", "font", "media") else route.continue_())
         page = ctx.new_page()
+        self.last_xhr = []
+
+        def on_resp(r):
+            if r.request.resource_type in ("xhr", "fetch") and "json" in (r.headers.get("content-type") or ""):
+                self.last_xhr.append(f"{r.status} {r.url}")
+        page.on("response", on_resp)
         try:
             page.goto(url, wait_until="domcontentloaded", timeout=self.timeout_ms)
             try:
@@ -60,6 +68,7 @@ class Browser:
             for _ in range(3):
                 page.mouse.wheel(0, 4000)
                 page.wait_for_timeout(600)
+            self.last_url = page.url
             return page.content()
         finally:
             ctx.close()
