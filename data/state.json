@@ -1,5 +1,45 @@
 {
  "items": {
+  "060a95da0b12a517": {
+   "active": true,
+   "company": "TEI",
+   "deadline": null,
+   "field": false,
+   "first_seen": "2026-12-06T16:45:29+00:00",
+   "id": "060a95da0b12a517",
+   "kind": "watch",
+   "last_seen": "2026-12-06T16:45:29+00:00",
+   "published": null,
+   "publisher": null,
+   "source": "Program: TEI – Havacılık Motorları Okulu Programı",
+   "status": "open",
+   "student": true,
+   "tags": [
+    "aday"
+   ],
+   "title": "TEI - TUSAŞ Motor Sanayii - Havacılık Motorları Okulu Programı",
+   "url": "https://www.youthall.com/tr/yetenek-programlari/tei-tusas-havacilik-motorlari-okulu-programi"
+  },
+  "0831f1864a01b3e6": {
+   "active": true,
+   "company": "Enerjisa",
+   "deadline": null,
+   "field": false,
+   "first_seen": "2026-12-06T16:45:29+00:00",
+   "id": "0831f1864a01b3e6",
+   "kind": "watch",
+   "last_seen": "2026-12-06T16:45:29+00:00",
+   "published": null,
+   "publisher": null,
+   "source": "Program: Enerjisa – Finance & Legal X",
+   "status": "open",
+   "student": true,
+   "tags": [
+    "aday"
+   ],
+   "title": "Enerjisa Enerji - Finance & Legal X",
+   "url": "https://www.youthall.com/tr/yetenek-programlari/enerjisa-enerji-finance-legal-x"
+  },
   "0e06fed7909804ac": {
    "active": true,
    "company": "ASELSAN",
@@ -8,7 +48,7 @@
    "first_seen": "2026-12-06T16:43:01+00:00",
    "id": "0e06fed7909804ac",
    "kind": "aggregator",
-   "last_seen": "2026-12-06T16:43:01+00:00",
+   "last_seen": "2026-12-06T16:45:28+00:00",
    "published": null,
    "publisher": null,
    "source": "Youthall – ASELSAN",
@@ -28,7 +68,7 @@
    "first_seen": "2026-12-06T16:43:01+00:00",
    "id": "14991dd8f7d8825f",
    "kind": "aggregator",
-   "last_seen": "2026-12-06T16:43:01+00:00",
+   "last_seen": "2026-12-06T16:45:28+00:00",
    "published": null,
    "publisher": null,
    "source": "Savunma Kariyer",
@@ -39,7 +79,7 @@
    "url": "https://www.savunmakariyer.com/ilanlar?selectedJob=6ac7544c9ace8709fa2c30b2"
   },
   "1bf5efac49f98bd6": {
-   "active": true,
+   "active": false,
    "company": "ASELSAN",
    "deadline": null,
    "field": false,
@@ -87,7 +127,7 @@
    "first_seen": "2026-12-06T16:43:02+00:00",
    "id": "2206e49d5c4533e9",
    "kind": "news",
-   "last_seen": "2026-12-06T16:43:02+00:00",
+   "last_seen": "2026-12-06T16:45:29+00:00",
    "published": "2026-12-06T06:05:00+00:00",
    "publisher": "Sanayi Gazetesi",
    "source": "Haberler #7",
@@ -99,8 +139,28 @@
    "title": "Üniversite öğrencilerine staj fırsatı: Başvurular 14 Aralık'ta sona eriyor",
    "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPUzRGdmtLSC1SckdHR0VIaWVCdjNFU01GTm5KdVFlV1lkWG9LTlRUanJ6RG1FZHhUTGN2dUl3MnVyZjRsSmYwUGNhUlo1bzlJakhET0xJa0NzdnBDcXB2bE44dk4wMTBJZF9PbnBKTktMN1dYZDg1QjB1Njk1Q01UdHlKVm1yNzQtU2VEMEVWdzRpaTVfSnZyaU1YWDlOY0c5WUtoNGVETG0tRGxvRnpGWjhlUzhrOTA?oc=5"
   },
-  "412c15af6f4ea4da": {
+  "25807c4eeeecc5bc": {
    "active": true,
+   "company": "Enerjisa",
+   "deadline": null,
+   "field": false,
+   "first_seen": "2026-12-06T16:45:29+00:00",
+   "id": "25807c4eeeecc5bc",
+   "kind": "watch",
+   "last_seen": "2026-12-06T16:45:29+00:00",
+   "published": null,
+   "publisher": null,
+   "source": "Program: Enerjisa – Nextchanger",
+   "status": "closed",
+   "student": true,
+   "tags": [
+    "aday"
+   ],
+   "title": "Enerjisa Üretim - Nextchanger",
+   "url": "https://www.youthall.com/tr/yetenek-programlari/enerjisa-uretim-nextchanger"
+  },
+  "412c15af6f4ea4da": {
+   "active": false,
    "company": "Enerjisa",
    "deadline": null,
    "field": false,
@@ -120,6 +180,26 @@
    "title": "Energy Youth College Uzun Dönem Staj Programı",
    "url": "https://www.youthall.com/tr/yetenek-programlari/enerjisa-uretim-energy-youth-college-uzun-donem-staj-programi"
   },
+  "436e7e3b54a2d99a": {
+   "active": true,
+   "company": "ASELSAN",
+   "deadline": null,
+   "field": false,
+   "first_seen": "2026-12-06T16:45:29+00:00",
+   "id": "436e7e3b54a2d99a",
+   "kind": "watch",
+   "last_seen": "2026-12-06T16:45:29+00:00",
+   "published": null,
+   "publisher": null,
+   "source": "Program: ASELSAN – a Yetenek 3",
+   "status": "open",
+   "student": true,
+   "tags": [
+    "aday"
+   ],
+   "title": "ASELSAN - a Yetenek 3",
+   "url": "https://www.youthall.com/tr/yetenek-programlari/aselsan-a-yetenek-3"
+  },
   "44074ef1e627c76d": {
    "active": true,
    "company": "Enerjisa",
@@ -128,7 +208,7 @@
    "first_seen": "2026-12-06T16:43:02+00:00",
    "id": "44074ef1e627c76d",
    "kind": "watch",
-   "last_seen": "2026-12-06T16:43:02+00:00",
+   "last_seen": "2026-12-06T16:45:28+00:00",
    "published": null,
    "publisher": null,
    "source": "Program: Enerjisa Dağıtım ENTER",
@@ -160,7 +240,7 @@
    "url": "https://www.youthall.com/tr/yetenek-programlari/enerjisa-enerji-italent-programi"
   },
   "47de902d13ac3c02": {
-   "active": true,
+   "active": false,
    "company": "TUSAŞ",
    "deadline": null,
    "field": false,
@@ -187,7 +267,7 @@
    "first_seen": "2026-12-06T16:43:02+00:00",
    "id": "4ad41d3adeafc3a5",
    "kind": "watch",
-   "last_seen": "2026-12-06T16:43:02+00:00",
+   "last_seen": "2026-12-06T16:45:28+00:00",
    "published": null,
    "publisher": null,
    "source": "Program: Enerjisa Young Energy",
@@ -199,8 +279,28 @@
    "title": "Enerjisa Enerji - Enerjisa Young Energy Program",
    "url": "https://www.youthall.com/tr/talent-programs/enerjisa-enerjisa-young-energy-program"
   },
-  "557de806c7547d47": {
+  "553909e7ee6f2c7d": {
    "active": true,
+   "company": "ASELSAN",
+   "deadline": null,
+   "field": false,
+   "first_seen": "2026-12-06T16:45:29+00:00",
+   "id": "553909e7ee6f2c7d",
+   "kind": "watch",
+   "last_seen": "2026-12-06T16:45:29+00:00",
+   "published": null,
+   "publisher": null,
+   "source": "Program: ASELSAN – a Yetenek 4",
+   "status": "open",
+   "student": true,
+   "tags": [
+    "aday"
+   ],
+   "title": "ASELSAN - a Yetenek 4",
+   "url": "https://www.youthall.com/tr/yetenek-programlari/aselsan-a-yetenek-4"
+  },
+  "557de806c7547d47": {
+   "active": false,
    "company": "TUSAŞ",
    "deadline": null,
    "field": false,
@@ -225,7 +325,7 @@
    "first_seen": "2026-12-06T16:43:02+00:00",
    "id": "636d5c3b9c68812e",
    "kind": "watch",
-   "last_seen": "2026-12-06T16:43:02+00:00",
+   "last_seen": "2026-12-06T16:45:29+00:00",
    "published": null,
    "publisher": null,
    "source": "Program: Enerjisa Üretim Energy Youth College",
@@ -245,7 +345,7 @@
    "first_seen": "2026-12-06T16:43:02+00:00",
    "id": "6c781bed75dd7f4a",
    "kind": "watch",
-   "last_seen": "2026-12-06T16:43:02+00:00",
+   "last_seen": "2026-12-06T16:45:28+00:00",
    "published": null,
    "publisher": null,
    "source": "Program: ASELSAN a Yetenek Yaz Stajı",
@@ -257,6 +357,26 @@
    "title": "ASELSAN - a Yetenek Yaz Stajı Programı",
    "url": "https://www.youthall.com/tr/yetenek-programlari/aselsan-a-yetenek-yaz-staji-programi"
   },
+  "73fb8d61e0f57e79": {
+   "active": true,
+   "company": "Enerjisa",
+   "deadline": null,
+   "field": false,
+   "first_seen": "2026-12-06T16:45:29+00:00",
+   "id": "73fb8d61e0f57e79",
+   "kind": "watch",
+   "last_seen": "2026-12-06T16:45:29+00:00",
+   "published": null,
+   "publisher": null,
+   "source": "Program: Enerjisa – ENTER Genç Yetenek Programı",
+   "status": "open",
+   "student": true,
+   "tags": [
+    "aday"
+   ],
+   "title": "Enerjisa Enerji - ENTER Genç Yetenek Programı",
+   "url": "https://www.youthall.com/tr/yetenek-programlari/enerjisa-enerji-enter-genc-yetenek-programi"
+  },
   "798433f0762ef29b": {
    "active": true,
    "company": "Enerjisa",
@@ -265,7 +385,7 @@
    "first_seen": "2026-12-06T16:43:02+00:00",
    "id": "798433f0762ef29b",
    "kind": "watch",
-   "last_seen": "2026-12-06T16:43:02+00:00",
+   "last_seen": "2026-12-06T16:45:28+00:00",
    "published": null,
    "publisher": null,
    "source": "Program: Enerjisa SPARK",
@@ -285,7 +405,7 @@
    "first_seen": "2026-12-06T16:43:02+00:00",
    "id": "832590c29c82adef",
    "kind": "watch",
-   "last_seen": "2026-12-06T16:43:02+00:00",
+   "last_seen": "2026-12-06T16:45:28+00:00",
    "published": null,
    "publisher": null,
    "source": "Program: STM StarTeaM",
@@ -307,7 +427,7 @@
    "first_seen": "2026-12-06T16:43:02+00:00",
    "id": "8ea53de5afb55ebc",
    "kind": "watch",
-   "last_seen": "2026-12-06T16:43:02+00:00",
+   "last_seen": "2026-12-06T16:45:28+00:00",
    "published": null,
    "publisher": null,
    "source": "Program: TEI Aday Mühendislik",
@@ -320,6 +440,27 @@
    "title": "TEI - TUSAŞ Motor Sanayii - Gücün Kaynağında Kariyer Aday Mühendislik Programı",
    "url": "https://www.youthall.com/tr/yetenek-programlari/tei-tusas-gucun-kaynaginda-kariyer-aday-muhendislik-programi"
   },
+  "959497dcd0304a96": {
+   "active": true,
+   "company": "Enerjisa",
+   "deadline": null,
+   "field": false,
+   "first_seen": "2026-12-06T16:45:29+00:00",
+   "id": "959497dcd0304a96",
+   "kind": "watch",
+   "last_seen": "2026-12-06T16:45:29+00:00",
+   "published": null,
+   "publisher": null,
+   "source": "Program: Enerjisa – She-Tech Kariyer Programı",
+   "status": "closed",
+   "student": true,
+   "tags": [
+    "aday",
+    "yeni_mezun"
+   ],
+   "title": "Enerjisa Enerji - She-Tech Kariyer Programı",
+   "url": "https://www.youthall.com/tr/yetenek-programlari/enerjisa-enerji-she-tech-kariyer-programi"
+  },
   "9e49b2586a90a12a": {
    "active": true,
    "company": "STM",
@@ -328,7 +469,7 @@
    "first_seen": "2026-12-06T16:43:01+00:00",
    "id": "9e49b2586a90a12a",
    "kind": "aggregator",
-   "last_seen": "2026-12-06T16:43:01+00:00",
+   "last_seen": "2026-12-06T16:45:28+00:00",
    "published": null,
    "publisher": null,
    "source": "Kampüsüm s1",
@@ -341,7 +482,7 @@
    "url": "https://kampusum.co/is-ilani/starteam-aday-calisan-programi-seni-bekliyor-4482-202612011800"
   },
   "b2a84d2ed763644d": {
-   "active": true,
+   "active": false,
    "company": "ASELSAN",
    "deadline": null,
    "field": false,
@@ -360,6 +501,66 @@
    "title": "a Yetenek 3",
    "url": "https://www.youthall.com/tr/yetenek-programlari/aselsan-a-yetenek-3"
   },
+  "b4bc1bf9231c6448": {
+   "active": true,
+   "company": "Enerjisa",
+   "deadline": null,
+   "field": false,
+   "first_seen": "2026-12-06T16:45:29+00:00",
+   "id": "b4bc1bf9231c6448",
+   "kind": "watch",
+   "last_seen": "2026-12-06T16:45:29+00:00",
+   "published": null,
+   "publisher": null,
+   "source": "Program: Enerjisa – ITalent Programı",
+   "status": "open",
+   "student": true,
+   "tags": [
+    "aday"
+   ],
+   "title": "Enerjisa Enerji - ITalent Programı",
+   "url": "https://www.youthall.com/tr/yetenek-programlari/enerjisa-enerji-italent-programi"
+  },
+  "bb014ef74d9e52fd": {
+   "active": true,
+   "company": "Enerjisa",
+   "deadline": null,
+   "field": false,
+   "first_seen": "2026-12-06T16:45:29+00:00",
+   "id": "bb014ef74d9e52fd",
+   "kind": "watch",
+   "last_seen": "2026-12-06T16:45:29+00:00",
+   "published": null,
+   "publisher": null,
+   "source": "Program: Enerjisa – Retail - X",
+   "status": "closed",
+   "student": true,
+   "tags": [
+    "aday"
+   ],
+   "title": "Enerjisa Enerji - Retail - X",
+   "url": "https://www.youthall.com/tr/yetenek-programlari/enerjisa-enerji-retail-x"
+  },
+  "bd5f8d72e5f89f60": {
+   "active": true,
+   "company": "Enerjisa",
+   "deadline": null,
+   "field": false,
+   "first_seen": "2026-12-06T16:45:29+00:00",
+   "id": "bd5f8d72e5f89f60",
+   "kind": "watch",
+   "last_seen": "2026-12-06T16:45:29+00:00",
+   "published": null,
+   "publisher": null,
+   "source": "Program: Enerjisa – Womentum",
+   "status": "closed",
+   "student": true,
+   "tags": [
+    "aday"
+   ],
+   "title": "Enerjisa Üretim - Womentum",
+   "url": "https://www.youthall.com/tr/yetenek-programlari/enerjisa-uretim-womentum"
+  },
   "c6a9fc2a562144b5": {
    "active": true,
    "company": null,
@@ -368,7 +569,7 @@
    "first_seen": "2026-12-06T16:43:02+00:00",
    "id": "c6a9fc2a562144b5",
    "kind": "news",
-   "last_seen": "2026-12-06T16:43:02+00:00",
+   "last_seen": "2026-12-06T16:45:29+00:00",
    "published": "2026-12-05T12:33:33+00:00",
    "publisher": "Samsun Ekip Haber",
    "source": "Haberler #3",
@@ -401,7 +602,7 @@
    "url": "https://www.youthall.com/tr/yetenek-programlari/enerjisa-enerji-she-tech-kariyer-programi"
   },
   "dca0f77a3cab37a6": {
-   "active": true,
+   "active": false,
    "company": "ASELSAN",
    "deadline": null,
    "field": false,
@@ -428,7 +629,7 @@
    "first_seen": "2026-12-06T16:43:01+00:00",
    "id": "df035c4e52948e2d",
    "kind": "aggregator",
-   "last_seen": "2026-12-06T16:43:01+00:00",
+   "last_seen": "2026-12-06T16:45:28+00:00",
    "published": null,
    "publisher": null,
    "source": "Savunma Kariyer",
@@ -446,7 +647,7 @@
    "first_seen": "2026-12-06T16:43:02+00:00",
    "id": "e2fa86ca4043e35e",
    "kind": "news",
-   "last_seen": "2026-12-06T16:43:02+00:00",
+   "last_seen": "2026-12-06T16:45:29+00:00",
    "published": "2026-12-01T22:55:02+00:00",
    "publisher": "Envanter Medya",
    "source": "Haberler #7",
@@ -466,7 +667,7 @@
    "first_seen": "2026-12-06T16:43:02+00:00",
    "id": "e3f53b4bc33ae37c",
    "kind": "watch",
-   "last_seen": "2026-12-06T16:43:02+00:00",
+   "last_seen": "2026-12-06T16:45:28+00:00",
    "published": null,
    "publisher": null,
    "source": "Program: TUSAŞ SKY Discover",
@@ -478,6 +679,26 @@
    "title": "TUSAŞ - Türk Havacılık ve Uzay Sanayii - SKY Discover Yaz Stajı Programı",
    "url": "https://www.youthall.com/tr/yetenek-programlari/tusas-turk-havacilik-ve-uzay-sanayii-sky-discover-yaz-staji-programi"
   },
+  "e8f57943f227d9a7": {
+   "active": true,
+   "company": "Enerjisa",
+   "deadline": null,
+   "field": false,
+   "first_seen": "2026-12-06T16:45:29+00:00",
+   "id": "e8f57943f227d9a7",
+   "kind": "watch",
+   "last_seen": "2026-12-06T16:45:29+00:00",
+   "published": null,
+   "publisher": null,
+   "source": "Program: Enerjisa – Rüzgarı Enerjiye Dönüştüren Kadınlar",
+   "status": "closed",
+   "student": true,
+   "tags": [
+    "aday"
+   ],
+   "title": "Enerjisa Üretim - Rüzgarı Enerjiye Dönüştüren Kadınlar",
+   "url": "https://www.youthall.com/tr/yetenek-programlari/enerjisa-uretim-ruzgari-enerjiye-donusturen-kadinlar"
+  },
   "f1e56e0033cd167e": {
    "active": true,
    "company": "TUSAŞ",
@@ -486,7 +707,7 @@
    "first_seen": "2026-12-06T16:43:01+00:00",
    "id": "f1e56e0033cd167e",
    "kind": "aggregator",
-   "last_seen": "2026-12-06T16:43:01+00:00",
+   "last_seen": "2026-12-06T16:45:28+00:00",
    "published": null,
    "publisher": null,
    "source": "Savunma Kariyer",
@@ -504,7 +725,7 @@
    "first_seen": "2026-12-06T16:43:01+00:00",
    "id": "f28d84175f82a175",
    "kind": "aggregator",
-   "last_seen": "2026-12-06T16:43:01+00:00",
+   "last_seen": "2026-12-06T16:45:28+00:00",
    "published": null,
    "publisher": null,
    "source": "Savunma Kariyer",
@@ -518,7 +739,7 @@
    "url": "https://www.savunmakariyer.com/ilanlar?selectedJob=6b0eb17944f9ad3bf0593f28"
   },
   "f55001ada47eb537": {
-   "active": true,
+   "active": false,
    "company": "TUSAŞ",
    "deadline": null,
    "field": false,
@@ -546,7 +767,7 @@
    "first_seen": "2026-12-06T16:43:01+00:00",
    "id": "fd0ef5e30636026f",
    "kind": "aggregator",
-   "last_seen": "2026-12-06T16:43:01+00:00",
+   "last_seen": "2026-12-06T16:45:28+00:00",
    "published": null,
    "publisher": null,
    "source": "Savunma Kariyer",
@@ -557,17 +778,17 @@
    "url": "https://www.savunmakariyer.com/ilanlar?selectedJob=699bfcbfc06bde27edc6a782"
   }
  },
- "last_run": "2026-12-06T16:43:02+00:00",
+ "last_run": "2026-12-06T16:45:29+00:00",
  "sources": {
   "Haberler #1": {
    "count": 2,
    "fails": 0,
    "kind": "news",
    "last_error": null,
-   "last_ok": "2026-12-06T16:43:02+00:00",
-   "last_run": "2026-12-06T16:43:02+00:00",
+   "last_ok": "2026-12-06T16:45:29+00:00",
+   "last_run": "2026-12-06T16:45:29+00:00",
    "seeded": true,
-   "url": "https://news.google.com/rss/search?q=%28%22ASELSAN%22+OR+%22TUSA%C5%9E%22+OR+%22ROKETSAN%22+OR+%22HAVELSAN%22%29+%28staj+OR+stajyer+OR+%22aday+m%C3%BChendis%22+OR+%22aday+m%C3%BChendislik%22+OR+%22yar%C4%B1+zamanl%C4%B1%22+OR+%22gen%C3%A7+yetenek%22+OR+%22yetenek+program%C4%B1%22+OR+%22staj+program%C4%B1%22%29+when%3A10d&hl=tr&gl=TR&ceid=TR:tr",
+   "url": "https://news.google.com/rss/search?q=%28%22ASELSAN%22+OR+%22TEI%22+OR+%22TUSA%C5%9E%22+OR+%22ROKETSAN%22%29+%28staj+OR+stajyer+OR+%22aday+m%C3%BChendis%22+OR+%22aday+m%C3%BChendislik%22+OR+%22yar%C4%B1+zamanl%C4%B1%22+OR+%22gen%C3%A7+yetenek%22+OR+%22yetenek+program%C4%B1%22+OR+%22staj+program%C4%B1%22%29+when%3A10d&hl=tr&gl=TR&ceid=TR:tr",
    "via": "rss"
   },
   "Haberler #2": {
@@ -575,10 +796,10 @@
    "fails": 0,
    "kind": "news",
    "last_error": null,
-   "last_ok": "2026-12-06T16:43:02+00:00",
-   "last_run": "2026-12-06T16:43:02+00:00",
+   "last_ok": "2026-12-06T16:45:29+00:00",
+   "last_run": "2026-12-06T16:45:29+00:00",
    "seeded": true,
-   "url": "https://news.google.com/rss/search?q=%28%22STM%22+OR+%22FNSS%22+OR+%22TEI%22+OR+%22MKE%22%29+%28staj+OR+stajyer+OR+%22aday+m%C3%BChendis%22+OR+%22aday+m%C3%BChendislik%22+OR+%22yar%C4%B1+zamanl%C4%B1%22+OR+%22gen%C3%A7+yetenek%22+OR+%22yetenek+program%C4%B1%22+OR+%22staj+program%C4%B1%22%29+when%3A10d&hl=tr&gl=TR&ceid=TR:tr",
+   "url": "https://news.google.com/rss/search?q=%28%22HAVELSAN%22+OR+%22STM%22+OR+%22FNSS%22+OR+%22MKE%22%29+%28staj+OR+stajyer+OR+%22aday+m%C3%BChendis%22+OR+%22aday+m%C3%BChendislik%22+OR+%22yar%C4%B1+zamanl%C4%B1%22+OR+%22gen%C3%A7+yetenek%22+OR+%22yetenek+program%C4%B1%22+OR+%22staj+program%C4%B1%22%29+when%3A10d&hl=tr&gl=TR&ceid=TR:tr",
    "via": "rss"
   },
   "Haberler #3": {
@@ -586,8 +807,8 @@
    "fails": 0,
    "kind": "news",
    "last_error": null,
-   "last_ok": "2026-12-06T16:43:02+00:00",
-   "last_run": "2026-12-06T16:43:02+00:00",
+   "last_ok": "2026-12-06T16:45:29+00:00",
+   "last_run": "2026-12-06T16:45:29+00:00",
    "seeded": true,
    "url": "https://news.google.com/rss/search?q=%28%22Enerjisa%22+OR+%22T%C3%9CB%C4%B0TAK%22+OR+%22T%C3%BCrksat%22+OR+%22ASP%C4%B0LSAN%22%29+%28staj+OR+stajyer+OR+%22aday+m%C3%BChendis%22+OR+%22aday+m%C3%BChendislik%22+OR+%22yar%C4%B1+zamanl%C4%B1%22+OR+%22gen%C3%A7+yetenek%22+OR+%22yetenek+program%C4%B1%22+OR+%22staj+program%C4%B1%22%29+when%3A10d&hl=tr&gl=TR&ceid=TR:tr",
    "via": "rss"
@@ -597,8 +818,8 @@
    "fails": 0,
    "kind": "news",
    "last_error": null,
-   "last_ok": "2026-12-06T16:43:02+00:00",
-   "last_run": "2026-12-06T16:43:02+00:00",
+   "last_ok": "2026-12-06T16:45:29+00:00",
+   "last_run": "2026-12-06T16:45:29+00:00",
    "seeded": true,
    "url": "https://news.google.com/rss/search?q=%28%22SDT%22%29+%28staj+OR+stajyer+OR+%22aday+m%C3%BChendis%22+OR+%22aday+m%C3%BChendislik%22+OR+%22yar%C4%B1+zamanl%C4%B1%22+OR+%22gen%C3%A7+yetenek%22+OR+%22yetenek+program%C4%B1%22+OR+%22staj+program%C4%B1%22%29+when%3A10d&hl=tr&gl=TR&ceid=TR:tr",
    "via": "rss"
@@ -608,8 +829,8 @@
    "fails": 0,
    "kind": "news",
    "last_error": null,
-   "last_ok": "2026-12-06T16:43:02+00:00",
-   "last_run": "2026-12-06T16:43:02+00:00",
+   "last_ok": "2026-12-06T16:45:29+00:00",
+   "last_run": "2026-12-06T16:45:29+00:00",
    "seeded": true,
    "url": "https://news.google.com/rss/search?q=%22aday+m%C3%BChendislik+program%C4%B1%22+ba%C5%9Fvuru+when%3A10d&hl=tr&gl=TR&ceid=TR:tr",
    "via": "rss"
@@ -619,8 +840,8 @@
    "fails": 0,
    "kind": "news",
    "last_error": null,
-   "last_ok": "2026-12-06T16:43:02+00:00",
-   "last_run": "2026-12-06T16:43:02+00:00",
+   "last_ok": "2026-12-06T16:45:29+00:00",
+   "last_run": "2026-12-06T16:45:29+00:00",
    "seeded": true,
    "url": "https://news.google.com/rss/search?q=%22milli+staj+program%C4%B1%22+ba%C5%9Fvuru+when%3A10d&hl=tr&gl=TR&ceid=TR:tr",
    "via": "rss"
@@ -630,8 +851,8 @@
    "fails": 0,
    "kind": "news",
    "last_error": null,
-   "last_ok": "2026-12-06T16:43:02+00:00",
-   "last_run": "2026-12-06T16:43:02+00:00",
+   "last_ok": "2026-12-06T16:45:29+00:00",
+   "last_run": "2026-12-06T16:45:29+00:00",
    "seeded": true,
    "url": "https://news.google.com/rss/search?q=savunma+sanayii+staj+ba%C5%9Fvurular%C4%B1+ba%C5%9Flad%C4%B1+when%3A10d&hl=tr&gl=TR&ceid=TR:tr",
    "via": "rss"
@@ -641,8 +862,8 @@
    "fails": 0,
    "kind": "aggregator",
    "last_error": null,
-   "last_ok": "2026-12-06T16:43:01+00:00",
-   "last_run": "2026-12-06T16:43:01+00:00",
+   "last_ok": "2026-12-06T16:45:28+00:00",
+   "last_run": "2026-12-06T16:45:28+00:00",
    "seeded": true,
    "url": "https://kampusum.co/is-ilanlari",
    "via": "browser"
@@ -652,8 +873,8 @@
    "fails": 0,
    "kind": "aggregator",
    "last_error": null,
-   "last_ok": "2026-12-06T16:43:01+00:00",
-   "last_run": "2026-12-06T16:43:01+00:00",
+   "last_ok": "2026-12-06T16:45:28+00:00",
+   "last_run": "2026-12-06T16:45:28+00:00",
    "seeded": true,
    "url": "https://kampusum.co/is-ilanlari?page=2",
    "via": "browser"
@@ -663,8 +884,8 @@
    "fails": 0,
    "kind": "aggregator",
    "last_error": null,
-   "last_ok": "2026-12-06T16:43:01+00:00",
-   "last_run": "2026-12-06T16:43:01+00:00",
+   "last_ok": "2026-12-06T16:45:28+00:00",
+   "last_run": "2026-12-06T16:45:28+00:00",
    "seeded": true,
    "url": "https://kampusum.co/yetenek-programlari",
    "via": "browser"
@@ -674,10 +895,32 @@
    "fails": 0,
    "kind": "watch",
    "last_error": null,
-   "last_ok": "2026-12-06T16:43:02+00:00",
-   "last_run": "2026-12-06T16:43:02+00:00",
+   "last_ok": "2026-12-06T16:45:28+00:00",
+   "last_run": "2026-12-06T16:45:28+00:00",
    "seeded": true,
    "url": "https://www.youthall.com/tr/yetenek-programlari/aselsan-a-yetenek-yaz-staji-programi",
+   "via": "http"
+  },
+  "Program: ASELSAN – a Yetenek 3": {
+   "count": 1,
+   "fails": 0,
+   "kind": "watch",
+   "last_error": null,
+   "last_ok": "2026-12-06T16:45:29+00:00",
+   "last_run": "2026-12-06T16:45:29+00:00",
+   "seeded": true,
+   "url": "https://www.youthall.com/tr/yetenek-programlari/aselsan-a-yetenek-3",
+   "via": "http"
+  },
+  "Program: ASELSAN – a Yetenek 4": {
+   "count": 1,
+   "fails": 0,
+   "kind": "watch",
+   "last_error": null,
+   "last_ok": "2026-12-06T16:45:29+00:00",
+   "last_run": "2026-12-06T16:45:29+00:00",
+   "seeded": true,
+   "url": "https://www.youthall.com/tr/yetenek-programlari/aselsan-a-yetenek-4",
    "via": "http"
   },
   "Program: Enerjisa Dağıtım ENTER": {
@@ -685,8 +928,8 @@
    "fails": 0,
    "kind": "watch",
    "last_error": null,
-   "last_ok": "2026-12-06T16:43:02+00:00",
-   "last_run": "2026-12-06T16:43:02+00:00",
+   "last_ok": "2026-12-06T16:45:28+00:00",
+   "last_run": "2026-12-06T16:45:28+00:00",
    "seeded": true,
    "url": "https://www.youthall.com/tr/talent-programs/enerjisa-dagitim-sirketleri-enter",
    "via": "http"
@@ -696,8 +939,8 @@
    "fails": 0,
    "kind": "watch",
    "last_error": null,
-   "last_ok": "2026-12-06T16:43:02+00:00",
-   "last_run": "2026-12-06T16:43:02+00:00",
+   "last_ok": "2026-12-06T16:45:28+00:00",
+   "last_run": "2026-12-06T16:45:28+00:00",
    "seeded": true,
    "url": "https://www.youthall.com/en/talent-programs/enerjisa-enerji-spark",
    "via": "http"
@@ -707,8 +950,8 @@
    "fails": 0,
    "kind": "watch",
    "last_error": null,
-   "last_ok": "2026-12-06T16:43:02+00:00",
-   "last_run": "2026-12-06T16:43:02+00:00",
+   "last_ok": "2026-12-06T16:45:28+00:00",
+   "last_run": "2026-12-06T16:45:28+00:00",
    "seeded": true,
    "url": "https://www.youthall.com/tr/talent-programs/enerjisa-enerjisa-young-energy-program",
    "via": "http"
@@ -718,10 +961,98 @@
    "fails": 0,
    "kind": "watch",
    "last_error": null,
-   "last_ok": "2026-12-06T16:43:02+00:00",
-   "last_run": "2026-12-06T16:43:02+00:00",
+   "last_ok": "2026-12-06T16:45:29+00:00",
+   "last_run": "2026-12-06T16:45:29+00:00",
    "seeded": true,
    "url": "https://www.youthall.com/tr/yetenek-programlari/enerjisa-uretim-energy-youth-college-uzun-donem-staj-programi",
+   "via": "http"
+  },
+  "Program: Enerjisa – ENTER Genç Yetenek Programı": {
+   "count": 1,
+   "fails": 0,
+   "kind": "watch",
+   "last_error": null,
+   "last_ok": "2026-12-06T16:45:29+00:00",
+   "last_run": "2026-12-06T16:45:29+00:00",
+   "seeded": true,
+   "url": "https://www.youthall.com/tr/yetenek-programlari/enerjisa-enerji-enter-genc-yetenek-programi",
+   "via": "http"
+  },
+  "Program: Enerjisa – Finance & Legal X": {
+   "count": 1,
+   "fails": 0,
+   "kind": "watch",
+   "last_error": null,
+   "last_ok": "2026-12-06T16:45:29+00:00",
+   "last_run": "2026-12-06T16:45:29+00:00",
+   "seeded": true,
+   "url": "https://www.youthall.com/tr/yetenek-programlari/enerjisa-enerji-finance-legal-x",
+   "via": "http"
+  },
+  "Program: Enerjisa – ITalent Programı": {
+   "count": 1,
+   "fails": 0,
+   "kind": "watch",
+   "last_error": null,
+   "last_ok": "2026-12-06T16:45:29+00:00",
+   "last_run": "2026-12-06T16:45:29+00:00",
+   "seeded": true,
+   "url": "https://www.youthall.com/tr/yetenek-programlari/enerjisa-enerji-italent-programi",
+   "via": "http"
+  },
+  "Program: Enerjisa – Nextchanger": {
+   "count": 1,
+   "fails": 0,
+   "kind": "watch",
+   "last_error": null,
+   "last_ok": "2026-12-06T16:45:29+00:00",
+   "last_run": "2026-12-06T16:45:29+00:00",
+   "seeded": true,
+   "url": "https://www.youthall.com/tr/yetenek-programlari/enerjisa-uretim-nextchanger",
+   "via": "http"
+  },
+  "Program: Enerjisa – Retail - X": {
+   "count": 1,
+   "fails": 0,
+   "kind": "watch",
+   "last_error": null,
+   "last_ok": "2026-12-06T16:45:29+00:00",
+   "last_run": "2026-12-06T16:45:29+00:00",
+   "seeded": true,
+   "url": "https://www.youthall.com/tr/yetenek-programlari/enerjisa-enerji-retail-x",
+   "via": "http"
+  },
+  "Program: Enerjisa – Rüzgarı Enerjiye Dönüştüren Kadınlar": {
+   "count": 1,
+   "fails": 0,
+   "kind": "watch",
+   "last_error": null,
+   "last_ok": "2026-12-06T16:45:29+00:00",
+   "last_run": "2026-12-06T16:45:29+00:00",
+   "seeded": true,
+   "url": "https://www.youthall.com/tr/yetenek-programlari/enerjisa-uretim-ruzgari-enerjiye-donusturen-kadinlar",
+   "via": "http"
+  },
+  "Program: Enerjisa – She-Tech Kariyer Programı": {
+   "count": 1,
+   "fails": 0,
+   "kind": "watch",
+   "last_error": null,
+   "last_ok": "2026-12-06T16:45:29+00:00",
+   "last_run": "2026-12-06T16:45:29+00:00",
+   "seeded": true,
+   "url": "https://www.youthall.com/tr/yetenek-programlari/enerjisa-enerji-she-tech-kariyer-programi",
+   "via": "http"
+  },
+  "Program: Enerjisa – Womentum": {
+   "count": 1,
+   "fails": 0,
+   "kind": "watch",
+   "last_error": null,
+   "last_ok": "2026-12-06T16:45:29+00:00",
+   "last_run": "2026-12-06T16:45:29+00:00",
+   "seeded": true,
+   "url": "https://www.youthall.com/tr/yetenek-programlari/enerjisa-uretim-womentum",
    "via": "http"
   },
   "Program: STM StarTeaM": {
@@ -729,8 +1060,8 @@
    "fails": 0,
    "kind": "watch",
    "last_error": null,
-   "last_ok": "2026-12-06T16:43:02+00:00",
-   "last_run": "2026-12-06T16:43:02+00:00",
+   "last_ok": "2026-12-06T16:45:28+00:00",
+   "last_run": "2026-12-06T16:45:28+00:00",
    "seeded": true,
    "url": "https://www.youthall.com/tr/yetenek-programlari/stm-starteam-yetenek-programi",
    "via": "http"
@@ -740,10 +1071,21 @@
    "fails": 0,
    "kind": "watch",
    "last_error": null,
-   "last_ok": "2026-12-06T16:43:02+00:00",
-   "last_run": "2026-12-06T16:43:02+00:00",
+   "last_ok": "2026-12-06T16:45:28+00:00",
+   "last_run": "2026-12-06T16:45:28+00:00",
    "seeded": true,
    "url": "https://www.youthall.com/tr/yetenek-programlari/tei-tusas-gucun-kaynaginda-kariyer-aday-muhendislik-programi",
+   "via": "http"
+  },
+  "Program: TEI – Havacılık Motorları Okulu Programı": {
+   "count": 1,
+   "fails": 0,
+   "kind": "watch",
+   "last_error": null,
+   "last_ok": "2026-12-06T16:45:29+00:00",
+   "last_run": "2026-12-06T16:45:29+00:00",
+   "seeded": true,
+   "url": "https://www.youthall.com/tr/yetenek-programlari/tei-tusas-havacilik-motorlari-okulu-programi",
    "via": "http"
   },
   "Program: TUSAŞ SKY Discover": {
@@ -751,8 +1093,8 @@
    "fails": 0,
    "kind": "watch",
    "last_error": null,
-   "last_ok": "2026-12-06T16:43:02+00:00",
-   "last_run": "2026-12-06T16:43:02+00:00",
+   "last_ok": "2026-12-06T16:45:28+00:00",
+   "last_run": "2026-12-06T16:45:28+00:00",
    "seeded": true,
    "url": "https://www.youthall.com/tr/yetenek-programlari/tusas-turk-havacilik-ve-uzay-sanayii-sky-discover-yaz-staji-programi",
    "via": "http"
@@ -762,41 +1104,41 @@
    "fails": 0,
    "kind": "aggregator",
    "last_error": null,
-   "last_ok": "2026-12-06T16:43:01+00:00",
-   "last_run": "2026-12-06T16:43:01+00:00",
+   "last_ok": "2026-12-06T16:45:28+00:00",
+   "last_run": "2026-12-06T16:45:28+00:00",
    "seeded": true,
    "url": "https://www.savunmakariyer.com/ilanlar",
    "via": "browser"
   },
   "Youthall – ASELSAN": {
-   "count": 4,
+   "count": 1,
    "fails": 0,
    "kind": "aggregator",
    "last_error": null,
-   "last_ok": "2026-12-06T16:43:01+00:00",
-   "last_run": "2026-12-06T16:43:01+00:00",
+   "last_ok": "2026-12-06T16:45:28+00:00",
+   "last_run": "2026-12-06T16:45:28+00:00",
    "seeded": true,
    "url": "https://www.youthall.com/tr/aselsan/jobs",
    "via": "http"
   },
   "Youthall – Enerjisa Enerji": {
    "count": 3,
-   "fails": 0,
+   "fails": 1,
    "kind": "aggregator",
-   "last_error": null,
+   "last_error": "0 ilan bulundu (önceden vardı) - sayfa yapısı değişmiş olabilir",
    "last_ok": "2026-12-06T16:43:01+00:00",
-   "last_run": "2026-12-06T16:43:01+00:00",
+   "last_run": "2026-12-06T16:45:28+00:00",
    "seeded": true,
    "url": "https://www.youthall.com/tr/enerjisaenerji/jobs",
    "via": "http"
   },
   "Youthall – Enerjisa Üretim": {
-   "count": 1,
+   "count": 0,
    "fails": 0,
    "kind": "aggregator",
    "last_error": null,
-   "last_ok": "2026-12-06T16:43:02+00:00",
-   "last_run": "2026-12-06T16:43:02+00:00",
+   "last_ok": "2026-12-06T16:45:28+00:00",
+   "last_run": "2026-12-06T16:45:28+00:00",
    "seeded": true,
    "url": "https://www.youthall.com/tr/enerjisauretim/jobs",
    "via": "http"
@@ -806,30 +1148,30 @@
    "fails": 0,
    "kind": "aggregator",
    "last_error": null,
-   "last_ok": "2026-12-06T16:43:01+00:00",
-   "last_run": "2026-12-06T16:43:01+00:00",
+   "last_ok": "2026-12-06T16:45:28+00:00",
+   "last_run": "2026-12-06T16:45:28+00:00",
    "seeded": true,
    "url": "https://www.youthall.com/tr/fnss/jobs",
    "via": "http"
   },
   "Youthall – TEI": {
-   "count": 2,
+   "count": 0,
    "fails": 0,
    "kind": "aggregator",
    "last_error": null,
-   "last_ok": "2026-12-06T16:43:01+00:00",
-   "last_run": "2026-12-06T16:43:01+00:00",
+   "last_ok": "2026-12-06T16:45:28+00:00",
+   "last_run": "2026-12-06T16:45:28+00:00",
    "seeded": true,
    "url": "https://www.youthall.com/tr/TEI/jobs",
    "via": "http"
   },
   "Youthall – TUSAŞ": {
-   "count": 1,
+   "count": 0,
    "fails": 0,
    "kind": "aggregator",
    "last_error": null,
-   "last_ok": "2026-12-06T16:43:01+00:00",
-   "last_run": "2026-12-06T16:43:01+00:00",
+   "last_ok": "2026-12-06T16:45:28+00:00",
+   "last_run": "2026-12-06T16:45:28+00:00",
    "seeded": true,
    "url": "https://www.youthall.com/tr/Tusas/jobs",
    "via": "http"
