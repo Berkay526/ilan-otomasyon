@@ -123,6 +123,35 @@ def fetch_all(sources, state, settings, browser: Browser):
     return results
 
 
+# ---------------------------------------------------------------- otomatik program izleme
+def _canon(url: str) -> str:
+    """Aynı sayfanın farklı yazımları (Youthall: /en/ ~ /tr/, talent-programs ~ yetenek-programlari)."""
+    return norm_url(url).replace("/en/", "/tr/").replace("/talent-programs/", "/yetenek-programlari/")
+
+
+def auto_watch_sources(sources, results, settings) -> list[dict]:
+    """`auto_watch: REGEX` olan toplayıcı kaynaklarda bu desene uyan (sabit program sayfası) bağlantılar,
+    ayrı birer 'watch' kaynağına dönüşür: başvuru açılınca / yeni son tarih çıkınca bildirim gelir."""
+    watched = {_canon(s["url"]) for s in sources if s["kind"] == "watch"}
+    out = []
+    for s in sources:
+        pat = s.get("auto_watch")
+        body = results.get(s["name"], (None,))[0]
+        if not pat or not body or s["mode"] == "rss":
+            continue
+        rx = re.compile(pat)
+        lp = re.compile(s["link_pattern"]) if s.get("link_pattern") else None
+        for r in extract_html(body, s["url"]):
+            n = _canon(r["url"])
+            if rx.search(r["url"]) and (not lp or lp.search(r["url"])) and n not in watched:
+                watched.add(n)
+                out.append({"name": f"Program: {s.get('company') or ''} – {r['title'][:50]}".replace(":  – ", ": "),
+                            "kind": "watch", "mode": "auto", "company": s.get("company"), "url": r["url"],
+                            "auto": True})
+    settings["_watched"] = watched
+    return out[: settings.get("auto_watch_max", 30)]
+
+
 # ---------------------------------------------------------------- süzme
 def _title_score(clf: Classifier, t: str):
     n = len(t)
@@ -171,6 +200,8 @@ def to_records(src: dict, raw: list[dict], clf: Classifier, settings: dict) -> l
         text = f"{title} {ctx}"
         if pattern and not pattern.search(r["url"]):
             continue
+        if _canon(r["url"]) in settings.get("_watched", ()):
+            continue  # bu sayfa ayrıca 'program' olarak izleniyor
         if clf.is_excluded(text):
             continue
         if src["kind"] == "news":
@@ -187,7 +218,7 @@ def to_records(src: dict, raw: list[dict], clf: Classifier, settings: dict) -> l
             if not (t_tags or clf.is_jobby(title)):
                 continue  # menü / sosyal medya / duyuru bağlantısı
             tags = sorted(set(t_tags) | set(clf.tags(ctx)), key=list(clf.student).index)
-            known = clf.company_of(text) or (src.get("company") if pattern else None)
+            known = (src.get("company") if pattern else None) or clf.company_of(text)
             if src["kind"] == "aggregator":
                 if not known and not src.get("keep_unknown_companies"):
                     continue
@@ -286,6 +317,11 @@ def main(argv=None):
     browser.debug = bool(args.debug and args.dump)
     try:
         results = fetch_all(sources, state, settings, browser)
+        # Toplayıcı sayfalarda görülen program sayfalarını da otomatik izle (açılınca bildirim için).
+        auto = auto_watch_sources(sources, results, settings)
+        if auto:
+            results.update(fetch_all(auto, state, settings, browser))
+            sources += auto
     finally:
         browser.close()
 

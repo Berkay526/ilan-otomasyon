@@ -7,6 +7,7 @@ settings:
   browser_min_text: 400    # HTTP ile bundan az görünür metin gelirse -> tarayıcı
   stale_days: 45           # sayfadan kalkmış ilan bu kadar gün sonra silinir
   fail_alert_after: 3      # kaynak üst üste bu kadar kez okunamazsa bildirim gelir
+  auto_watch_max: 30       # Youthall'da otomatik izlenecek en fazla program sayfası
 
 keywords:
   # Öğrenciye yönelik ilan türleri. Panodaki filtreler bu etiketlerden gelir.
@@ -41,12 +42,12 @@ keywords:
 # haber aramaları da bu adlarla yapılır (news: false ile haberden çıkarılabilir).
 companies:
   - {name: ASELSAN}
+  - {name: TEI, aliases: [TUSAŞ Motor, TUSAS Motor]}
   - {name: TUSAŞ, aliases: [TUSAS, TAI, Türk Havacılık ve Uzay]}
   - {name: ROKETSAN}
   - {name: HAVELSAN, aliases: [HTR]}
   - {name: STM, aliases: [STM Savunma, StarTeaM]}
   - {name: FNSS}
-  - {name: TEI, aliases: [TUSAŞ Motor, TUSAS Motor]}
   - {name: MKE, aliases: [Makine ve Kimya Endüstrisi]}
   - {name: Enerjisa, aliases: [Başkent EDAŞ, Baskent Elektrik]}
   - {name: TÜBİTAK, aliases: [TUBITAK, SAGE, BİLGEM, BILGEM]}
@@ -77,17 +78,17 @@ sources:
   - {name: Kampüsüm yetenek programları, kind: aggregator, url: "https://kampusum.co/yetenek-programlari"}
   # Youthall: yalnızca o firmanın ilan/program bağlantıları (menü, sosyal medya, başka firmalar hariç)
   - {name: Youthall – ASELSAN, kind: aggregator, company: ASELSAN, url: "https://www.youthall.com/tr/aselsan/jobs",
-     link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(aselsan-)|aselsan/[^/?#]+_\\d+)"}
+     auto_watch: "/(yetenek-programlari|talent-programs)/[a-z0-9-]+", link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(aselsan-)|aselsan/[^/?#]+_\\d+)"}
   - {name: Youthall – TUSAŞ, kind: aggregator, company: TUSAŞ, url: "https://www.youthall.com/tr/Tusas/jobs",
-     link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(tusas-)|Tusas/[^/?#]+_\\d+)"}
+     auto_watch: "/(yetenek-programlari|talent-programs)/[a-z0-9-]+", link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(tusas-)|Tusas/[^/?#]+_\\d+)"}
   - {name: Youthall – FNSS, kind: aggregator, company: FNSS, url: "https://www.youthall.com/tr/fnss/jobs",
-     link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(fnss-)|fnss/[^/?#]+_\\d+)"}
+     auto_watch: "/(yetenek-programlari|talent-programs)/[a-z0-9-]+", link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(fnss-)|fnss/[^/?#]+_\\d+)"}
   - {name: Youthall – TEI, kind: aggregator, company: TEI, url: "https://www.youthall.com/tr/TEI/jobs",
-     link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(tei-)|TEI/[^/?#]+_\\d+)"}
+     auto_watch: "/(yetenek-programlari|talent-programs)/[a-z0-9-]+", link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(tei-)|TEI/[^/?#]+_\\d+)"}
   - {name: Youthall – Enerjisa Enerji, kind: aggregator, company: Enerjisa, url: "https://www.youthall.com/tr/enerjisaenerji/jobs",
-     link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(enerjisa-)|enerjisaenerji/[^/?#]+_\\d+)"}
+     auto_watch: "/(yetenek-programlari|talent-programs)/[a-z0-9-]+", link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(enerjisa-)|enerjisaenerji/[^/?#]+_\\d+)"}
   - {name: Youthall – Enerjisa Üretim, kind: aggregator, company: Enerjisa, url: "https://www.youthall.com/tr/enerjisauretim/jobs",
-     link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(enerjisa-)|enerjisauretim/[^/?#]+_\\d+)"}
+     auto_watch: "/(yetenek-programlari|talent-programs)/[a-z0-9-]+", link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(enerjisa-)|enerjisauretim/[^/?#]+_\\d+)"}
 
   # --- Sezonluk programlar (sayfa sabit; açılınca/tarih değişince haber verir)
   - {name: "Program: ASELSAN a Yetenek Yaz Stajı", kind: watch, company: ASELSAN, tags: [staj],
