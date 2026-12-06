@@ -5,7 +5,16 @@ on:
     inputs:
       sources:
         description: "Kaynak adı parçaları, virgülle (ör. FNSS,STM)"
-        required: true
+        required: false
+        default: ""
+      probe:
+        description: "İncelenecek adresler, boşlukla ayrılmış (isteğe bağlı)"
+        required: false
+        default: ""
+      grep:
+        description: "probe sayfa metninde aranacak kelime (isteğe bağlı)"
+        required: false
+        default: ""
 jobs:
   debug:
     runs-on: ubuntu-latest
@@ -23,6 +32,13 @@ jobs:
       - name: Debug
         env:
           SOURCES: ${{ inputs.sources }}
+          PROBE: ${{ inputs.probe }}
+          GREP: ${{ inputs.grep }}
         run: |
-          IFS=',' read -ra NAMES <<< "$SOURCES"
-          for n in "${NAMES[@]}"; do python -m radar --debug "$n" --dump || true; done
+          if [ -n "$SOURCES" ]; then
+            IFS=',' read -ra NAMES <<< "$SOURCES"
+            for n in "${NAMES[@]}"; do python -m radar --debug "$n" --dump || true; done
+          fi
+          if [ -n "$PROBE" ]; then
+            if [ -n "$GREP" ]; then python tools/probe.py $PROBE --grep "$GREP"; else python tools/probe.py $PROBE; fi
+          fi
