@@ -10,10 +10,10 @@ Kullanım:
 from __future__ import annotations
 
 import argparse
+import re
 import logging
 import sys
 import webbrowser
-from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -21,10 +21,10 @@ from urllib.parse import quote_plus
 
 import yaml
 
-from . import notify, render, store
+from . import apis, notify, render, store
 from .extract import extract_html, extract_page, extract_rss, item_id, norm_url, visible_text
 from .fetch import Browser, http_get
-from .text import Classifier, find_deadline
+from .text import Classifier, find_deadline, fold
 
 log = logging.getLogger("radar")
 ROOT = Path(__file__).resolve().parent.parent
@@ -57,6 +57,8 @@ def build_sources(cfg: dict) -> list[dict]:
 # ---------------------------------------------------------------- çekme ve ayıklama
 def parse(src: dict, body: str) -> list[dict]:
     """Ham sayfa/akış -> aday öğeler."""
+    if src["mode"] == "api":
+        return body  # zaten öğe listesi
     if src["mode"] == "rss":
         return extract_rss(body)
     if src["kind"] == "watch":
@@ -77,6 +79,11 @@ def _err(e: Exception) -> str:
 
 def fetch_http(src: dict, min_links: int, min_text: int, timeout: int):
     """(gövde, yöntem, hata, tarayıcı_gerekli_mi)"""
+    if src["mode"] == "api":
+        try:
+            return apis.FETCHERS[src["api"]](src, timeout), "api", None, False
+        except Exception as e:  # noqa: BLE001
+            return None, "api", _err(e), False
     try:
         body = http_get(src["url"], timeout)
     except Exception as e:  # noqa: BLE001 - her türlü ağ hatası kaynak hatasıdır
@@ -124,29 +131,53 @@ def fetch_all(sources, state, settings, browser: Browser):
 
 
 # ---------------------------------------------------------------- süzme
+def _title_score(clf: Classifier, t: str):
+    n = len(t)
+    return (bool(clf.tags(t)), clf.is_jobby(t), 8 <= n <= 120, -abs(n - 50))
+
+
+def _group_by_url(raw: list[dict], src_url: str, clf: Classifier) -> list[dict]:
+    """Aynı ilana giden birden çok bağlantıyı (başlık + 'Detaylı Bilgi' + kart) tek öğede birleştirir."""
+    groups: dict[str, list[dict]] = {}
+    out = []
+    for r in raw:
+        n = norm_url(r["url"])
+        if n == src_url:
+            out.append(dict(r, _unique=False))   # bağlantısız kart: başlığıyla ayrışır
+        else:
+            groups.setdefault(n, []).append(r)
+    for rs in groups.values():
+        best = max(rs, key=lambda r: _title_score(clf, r["title"]))
+        ctx = max((r["context"] for r in rs), key=len)
+        out.append(dict(best, context=ctx, _unique=True))
+    return out
+
+
 def to_records(src: dict, raw: list[dict], clf: Classifier, settings: dict) -> list[dict]:
     year = datetime.now().year
-    url_counts = Counter(norm_url(r["url"]) for r in raw)
     src_url = norm_url(src["url"])
     news_cut = datetime.now(timezone.utc) - timedelta(days=settings.get("news_max_age_days", 10))
+
     if src["kind"] == "watch":
         r = raw[0]
-        title = src.get("title") or r["title"]
-        # Durum yazısı ("Başvurular henüz başlamadı") başlığın hemen altında olur; sayfanın
-        # aşağısındaki "benzer ilanlar" kutularındaki "İlan kapandı" yazıları karışmasın.
-        pos = r["context"].find(r["title"])
-        head = r["context"][max(pos, 0): max(pos, 0) + 250]
+        title = src.get("title") or r["title"].split(" | ")[0].strip()
+        page = r["context"]
         return [{
             "id": item_id("watch|" + src["url"], "", unique_url=True), "title": title, "url": src["url"],
             "source": src["name"], "kind": "watch", "company": src.get("company"),
-            "tags": src.get("tags") or clf.tags(f"{title} {head}") or ["aday"], "student": True,
-            "field": clf.is_field(title), "status": "closed" if clf.is_closed(head) else "open",
-            "deadline": find_deadline(r["context"], year), "published": None, "publisher": None,
+            "tags": src.get("tags") or clf.tags(f"{title} {page[:600]}") or ["aday"], "student": True,
+            "field": clf.is_field(title), "status": "closed" if clf.is_closed(page) else "open",
+            "deadline": find_deadline(page, year), "published": None, "publisher": None,
         }]
+
+    pattern = re.compile(src["link_pattern"]) if src.get("link_pattern") else None
+    locs = [fold(x) for x in src.get("locations", [])]
     out = []
-    for r in raw:
+    for r in _group_by_url(raw, src_url, clf):
         title, ctx = r["title"], r["context"]
         text = f"{title} {ctx}"
+        if pattern and not pattern.search(r["url"]):
+            continue
         if clf.is_excluded(text):
             continue
         if src["kind"] == "news":
@@ -158,25 +189,28 @@ def to_records(src: dict, raw: list[dict], clf: Classifier, settings: dict) -> l
                 continue
             company = clf.company_of(title)
         else:
-            tags = clf.tags(text)
-            company = src.get("company") or clf.company_of(text)
+            # Etiketi başlık belirler; kart metni yalnızca başlık zaten ilana benziyorsa etiket ekler.
+            t_tags = clf.tags(title)
+            if not (t_tags or clf.is_jobby(title)):
+                continue  # menü / sosyal medya / duyuru bağlantısı
+            tags = sorted(set(t_tags) | set(clf.tags(ctx)), key=list(clf.student).index)
+            known = clf.company_of(text) or (src.get("company") if pattern else None)
             if src["kind"] == "aggregator":
-                if not company and not src.get("keep_unknown_companies"):
+                if not known and not src.get("keep_unknown_companies"):
                     continue
-                if not (tags or clf.is_jobby(title)):
+                if not known and locs and not any(l in fold(text) for l in locs):
                     continue
-            elif not (tags or clf.is_jobby(title)):
-                continue  # menü/haber/duyuru bağlantısı
-        n = norm_url(r["url"])
+                company = known or r.get("publisher") or src.get("company")
+            else:
+                company = src.get("company") or known
         out.append({
-            "id": item_id(r["url"], title, unique_url=url_counts[n] == 1 and n != src_url),
+            "id": item_id(r["url"], title, unique_url=r.get("_unique", True) and norm_url(r["url"]) != src_url),
             "title": title, "url": r["url"], "source": src["name"], "kind": src["kind"],
             "company": company, "tags": tags, "student": bool(tags), "field": clf.is_field(text),
-            "status": "closed" if clf.is_closed(ctx) else "open",
+            "status": "closed" if clf.is_closed(ctx[:300]) else "open",
             "deadline": find_deadline(ctx, year), "published": r.get("published"),
             "publisher": r.get("publisher"),
         })
-    # Aynı kimlik iki kez geldiyse ilkini tut.
     uniq = {}
     for rec in out:
         uniq.setdefault(rec["id"], rec)
@@ -251,7 +285,7 @@ def main(argv=None):
     state = store.load(Path(args.state))
     sources = build_sources(cfg)
     if args.debug:
-        sources = [s for s in sources if args.debug.lower() in s["name"].lower()]
+        sources = [dict(s, _debug=True) for s in sources if args.debug.lower() in s["name"].lower()]
         if not sources:
             sys.exit(f"'{args.debug}' adlı kaynak yok")
 
@@ -281,7 +315,7 @@ def main(argv=None):
             for r in recs:
                 print(f"  {'*' if r['student'] else ' '} {r['title'][:90]}  {r['tags']} {r['status']}"
                       f" {r['deadline'] or ''}\n      {r['url']}")
-            if args.dump and results[s["name"]][0]:
+            if args.dump and results[s["name"]][0] and s["mode"] not in ("api",):
                 body = results[s["name"]][0]
                 print(f"--- son adres: {s.get('_final_url')}\n--- JSON istekleri:")
                 for x in s.get("_xhr", [])[:40]:
@@ -314,6 +348,8 @@ def main(argv=None):
     names = {s["name"] for s in sources}
     for gone in [n for n in state["sources"] if n not in names]:
         del state["sources"][gone]
+    for iid in [i for i, it in state["items"].items() if it["source"] not in names and it["kind"] != "news"]:
+        del state["items"][iid]
 
     removed = store.prune(state, settings.get("stale_days", 45), cfg.get("news", {}).get("keep_days", 21))
     state["last_run"] = store.now_iso()

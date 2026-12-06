@@ -63,25 +63,31 @@ companies:
 #         watch      -> tek bir program sayfası: "başvurular açıldı" / yeni son tarih olunca bildirim
 #   mode: auto (önce hızlı HTTP, boş gelirse tarayıcı) | html | browser
 sources:
-  # --- Firma kariyer sayfaları
-  - {name: ASELSAN – Kariyer, company: ASELSAN, mode: browser, url: "https://akariyer.aselsan.com"}
-  - {name: TUSAŞ – Kariyer, company: TUSAŞ, url: "https://kariyer.tusas.com"}
-  - {name: ROKETSAN – Kariyer Portalı, company: ROKETSAN, url: "https://ikbasvuru.roketsan.com.tr"}
-  - {name: HAVELSAN – Kariyer, company: HAVELSAN, url: "https://www.havelsan.com.tr/kariyer"}
-  - {name: STM – Kariyer, company: STM, url: "https://www.stm.com.tr/tr/kariyer"}
-  - {name: FNSS – Kariyer, company: FNSS, url: "https://kariyer.fnss.com.tr"}
+  # Not: ASELSAN (akariyer), FNSS ve TUSAŞ'ın kendi portalları giriş istiyor ya da ilan listesi
+  # göstermiyor; ROKETSAN/HAVELSAN portalları GitHub sunucularından açılmıyor. Bu firmaların ilanları
+  # Savunma Kariyer, Youthall, Kampüsüm ve haber akışından geliyor.
+
+  # --- Savunma Kariyer: sitenin kendi JSON API'si (550+ ilan, tüm savunma firmaları)
+  - {name: Savunma Kariyer, kind: aggregator, mode: api, api: savunmakariyer,
+     url: "https://www.savunmakariyer.com/ilanlar", keep_unknown_companies: true, locations: [Ankara]}
 
   # --- Çok firmalı siteler
-  - {name: Savunma Kariyer, kind: aggregator, keep_unknown_companies: true, mode: browser,
-     url: "https://www.savunmakariyer.com/ilanlar"}
   - {name: Kampüsüm s1, kind: aggregator, url: "https://kampusum.co/is-ilanlari"}
   - {name: Kampüsüm s2, kind: aggregator, url: "https://kampusum.co/is-ilanlari?page=2"}
-  - {name: Youthall – ASELSAN, kind: aggregator, company: ASELSAN, url: "https://www.youthall.com/tr/aselsan/jobs"}
-  - {name: Youthall – TUSAŞ, kind: aggregator, company: TUSAŞ, url: "https://www.youthall.com/tr/Tusas/jobs"}
-  - {name: Youthall – FNSS, kind: aggregator, company: FNSS, url: "https://www.youthall.com/tr/fnss/jobs"}
-  - {name: Youthall – TEI, kind: aggregator, company: TEI, url: "https://www.youthall.com/tr/TEI/jobs"}
-  - {name: Youthall – Enerjisa Enerji, kind: aggregator, company: Enerjisa, url: "https://www.youthall.com/tr/enerjisaenerji/jobs"}
-  - {name: Youthall – Enerjisa Üretim, kind: aggregator, company: Enerjisa, url: "https://www.youthall.com/tr/enerjisauretim/jobs"}
+  - {name: Kampüsüm yetenek programları, kind: aggregator, url: "https://kampusum.co/yetenek-programlari"}
+  # Youthall: yalnızca o firmanın ilan/program bağlantıları (menü, sosyal medya, başka firmalar hariç)
+  - {name: Youthall – ASELSAN, kind: aggregator, company: ASELSAN, url: "https://www.youthall.com/tr/aselsan/jobs",
+     link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(aselsan-)|aselsan/[^/?#]+_\\d+)"}
+  - {name: Youthall – TUSAŞ, kind: aggregator, company: TUSAŞ, url: "https://www.youthall.com/tr/Tusas/jobs",
+     link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(tusas-)|Tusas/[^/?#]+_\\d+)"}
+  - {name: Youthall – FNSS, kind: aggregator, company: FNSS, url: "https://www.youthall.com/tr/fnss/jobs",
+     link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(fnss-)|fnss/[^/?#]+_\\d+)"}
+  - {name: Youthall – TEI, kind: aggregator, company: TEI, url: "https://www.youthall.com/tr/TEI/jobs",
+     link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(tei-)|TEI/[^/?#]+_\\d+)"}
+  - {name: Youthall – Enerjisa Enerji, kind: aggregator, company: Enerjisa, url: "https://www.youthall.com/tr/enerjisaenerji/jobs",
+     link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(enerjisa-)|enerjisaenerji/[^/?#]+_\\d+)"}
+  - {name: Youthall – Enerjisa Üretim, kind: aggregator, company: Enerjisa, url: "https://www.youthall.com/tr/enerjisauretim/jobs",
+     link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(enerjisa-)|enerjisauretim/[^/?#]+_\\d+)"}
 
   # --- Sezonluk programlar (sayfa sabit; açılınca/tarih değişince haber verir)
   - {name: "Program: ASELSAN a Yetenek Yaz Stajı", kind: watch, company: ASELSAN, tags: [staj],

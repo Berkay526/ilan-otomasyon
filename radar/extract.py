@@ -107,9 +107,11 @@ def extract_html(html: str, base_url: str) -> list[dict]:
             continue
         text = _clean(a.get_text(" ")) or a.get("title") or a.get("aria-label") or ""
         card = _card_of(a)
+        if len(text) > 120:  # bağlantı bütün kartı sarıyor: içindeki başlığı kullan
+            text = _heading_in(a) or text[:117].rsplit(" ", 1)[0] + "…"
         if fold(text) in GENERIC_LINK or len(text) < 6:
             text = _heading_in(card) or text
-        context = card.get_text(" ") if card is not None else text
+        context = card.get_text(" ") if card is not None else a.get_text(" ")
         add(text, url, context)
 
     # Bağlantısız kartlar (tıklaması JS ile çalışan SPA listeleri) için başlıkları da al.
