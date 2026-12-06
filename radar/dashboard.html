@@ -119,6 +119,7 @@ let cat = store.get("cat", "ilan");
 let showHidden = false;
 
 const $ = id => document.getElementById(id);
+const safeUrl = u => /^https?:\/\//i.test(String(u || "")) ? u : "#";  // yalnızca http(s) bağlantı
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const fold = s => String(s || "").replace(/I/g, "ı").replace(/İ/g, "i").toLowerCase()
   .replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c");
@@ -177,7 +178,7 @@ function render() {
     ].join("");
     const who = it.kind === "news" ? [it.company, it.publisher].filter(Boolean).join(" · ") : (it.company || "");
     return `<li class="it ${it.isNew ? "isnew" : ""} ${(!it.active || it.status === "closed") ? "off" : ""}">
-      <a class="t" href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.title)}</a>
+      <a class="t" href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener">${esc(it.title)}</a>
       <div class="side"><button class="x" data-hide="${esc(it.id)}" title="${hidden.has(it.id) ? "Geri getir" : "Gizle"}">${hidden.has(it.id) ? "↺" : "×"}</button></div>
       <div class="sub">${who ? `<b>${esc(who)}</b>` : ""}${badges}<span>· ${esc([...new Set(it.sources)].join(", "))} · ${ago(it.published || it.first_seen)}</span></div>
     </li>`;
@@ -196,7 +197,7 @@ function renderHealth() {
   $("hsum").textContent = `Kaynak durumu — ${s.length - bad.length}/${s.length} sorunsuz`;
   if (bad.length) $("health").open = true;
   $("htable").innerHTML = s.map(x => `<tr>
-    <td><span class="dot ${x.fails ? "bad" : x.last_ok ? "ok" : "na"}"></span><a class="plain" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>
+    <td><span class="dot ${x.fails ? "bad" : x.last_ok ? "ok" : "na"}"></span><a class="plain" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.name)}</a>
       ${x.last_error ? `<div class="err">${esc(x.last_error)}${x.fails > 1 ? ` (${x.fails} kez üst üste)` : ""}</div>` : ""}</td>
     <td>${x.count ?? "—"}</td><td>${esc(x.via || "—")}</td><td>${ago(x.last_ok)}</td></tr>`).join("");
 }
