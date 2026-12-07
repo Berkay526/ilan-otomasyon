@@ -48,6 +48,8 @@
   .b.new { background: var(--new-soft); color: var(--new); font-weight: 600; }
   .b.dl { background: var(--warn-soft); color: var(--warn); }
   .b.gray { background: var(--line); color: var(--muted); }
+  .b.ok { background: var(--new-soft); color: var(--new); }
+  li.it.applied { opacity: .7; }
   .star { color: var(--star); }
   .side { grid-row: 1 / span 2; grid-column: 2; display: flex; align-items: start; }
   .x { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1; padding: 2px 4px; }
@@ -144,8 +146,9 @@ for (const it of DATA.items) {
   if (!prev) { seenKey.set(k, {...it, sources: [it.source]}); continue; }
   prev.sources.push(it.source);
   const deadline = prev.deadline || it.deadline;  // tarih hangi kopyada bulunduysa onu kullan
-  if (it.kind === "watch" || (it.active && !prev.active)) seenKey.set(k, {...it, sources: prev.sources, deadline});
-  else prev.deadline = deadline;
+  const applied = prev.applied || it.applied;
+  if (it.kind === "watch" || (it.active && !prev.active)) seenKey.set(k, {...it, sources: prev.sources, deadline, applied});
+  else { prev.deadline = deadline; prev.applied = applied; }
 }
 const items = [...seenKey.values()].map(it => ({...it, isNew: it.first_seen > newSince,
   hay: fold([it.title, it.company, ...it.sources, it.publisher].join(" "))}));
@@ -168,12 +171,13 @@ function render() {
     `<button class="chip" data-k="${k}" aria-pressed="${k === cat}">${label}<span class="n">${visiblePool.filter(fn).length}</span></button>`).join("");
   const fn = (CATS.find(c => c[0] === cat) || CATS[0])[2];
   const list = visiblePool.filter(fn).sort((a, b) =>
-    (b.isNew - a.isNew) || (b.field - a.field) || (b.first_seen || "").localeCompare(a.first_seen || ""));
+    (!!a.applied - !!b.applied) || (b.isNew - a.isNew) || (b.field - a.field) || (b.first_seen || "").localeCompare(a.first_seen || ""));
 
   $("list").innerHTML = list.length ? list.map(it => {
-    const dl = it.deadline ? daysTo(it.deadline) : null;
+    const dl = it.deadline && !it.applied ? daysTo(it.deadline) : null;
     const badges = [
-      it.isNew ? `<span class="b new">YENİ</span>` : "",
+      it.applied ? `<span class="b ok">✓ Başvuruldu</span>` : "",
+      it.isNew && !it.applied ? `<span class="b new">YENİ</span>` : "",
       it.field ? `<span class="star" title="Alanınla ilgili">★</span>` : "",
       ...it.tags.map(t => `<span class="b">${TAG[t] || t}</span>`),
       it.status === "closed" ? `<span class="b gray">başvuru kapalı</span>` : "",
@@ -181,7 +185,7 @@ function render() {
       dl !== null ? `<span class="b ${dl <= 7 ? "dl" : "gray"}">son: ${trDate(it.deadline)}${dl >= 0 && dl <= 7 ? ` (${dl} gün)` : ""}</span>` : "",
     ].join("");
     const who = it.kind === "news" ? [it.company, it.publisher].filter(Boolean).join(" · ") : (it.company || "");
-    return `<li class="it ${it.isNew ? "isnew" : ""} ${(!it.active || it.status === "closed") ? "off" : ""}">
+    return `<li class="it ${it.isNew && !it.applied ? "isnew" : ""} ${it.applied ? "applied" : ""} ${(!it.active || it.status === "closed") ? "off" : ""}">
       <a class="t" href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener">${esc(it.title)}</a>
       <div class="side"><button class="x" data-hide="${esc(it.id)}" title="${hidden.has(it.id) ? "Geri getir" : "Gizle"}">${hidden.has(it.id) ? "↺" : "×"}</button></div>
       <div class="sub">${who ? `<b>${esc(who)}</b>` : ""}${badges}<span>· ${esc([...new Set(it.sources)].join(", "))} · ${ago(it.published || it.first_seen)}</span></div>
@@ -190,7 +194,7 @@ function render() {
 
   const nHidden = pool.filter(it => hidden.has(it.id)).length;
   $("foot").innerHTML = nHidden ? `${nHidden} gizli ilan · <button id="toggleHidden">${showHidden ? "gizle" : "göster"}</button>` : "";
-  const st = items.filter(it => it.student && it.active && it.status !== "closed" && it.kind !== "news");
+  const st = items.filter(it => it.student && it.active && it.status !== "closed" && it.kind !== "news" && !it.applied);
   const nNew = st.filter(it => it.isNew).length;
   $("summary").innerHTML = `<b>${st.length}</b> açık öğrenci ilanı · <b>${nNew}</b> yeni${prevVisit ? " (son ziyaretinden beri)" : ""} · <b>${st.filter(i => i.field).length}</b> alanınla ilgili`;
 }

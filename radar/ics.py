@@ -44,7 +44,7 @@ def write(state: dict, out: Path) -> int:
     n = 0
     for it in sorted(state["items"].values(), key=lambda i: i.get("deadline") or ""):
         dl = it.get("deadline")
-        if not dl or not it.get("student") or it.get("status") == "closed":
+        if not dl or not it.get("student") or it.get("status") == "closed" or it.get("applied"):
             continue
         if it.get("kind") != "news" and not it.get("active"):
             continue

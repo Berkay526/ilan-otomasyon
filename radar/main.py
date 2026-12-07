@@ -416,6 +416,9 @@ def main(argv=None):
     for iid in [i for i, it in state["items"].items() if it["source"] not in names and it["kind"] != "news"]:
         del state["items"][iid]
 
+    applied = [fold(x) for x in cfg.get("applied") or []]
+    for it in state["items"].values():
+        it["applied"] = any(a in fold(it["title"]) for a in applied)
     n_dl = enrich_deadlines(state, settings)
     if n_dl:
         log.info("Detay sayfalarından %d son başvuru tarihi bulundu", n_dl)

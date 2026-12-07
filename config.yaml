@@ -38,6 +38,11 @@ keywords:
   closed: [ilan kapandı, başvurular kapandı, başvuru süresi doldu, süresi doldu, süresi dolmuştur,
            başvurular henüz başlamadı, henüz başlamadı, başvuru dönemi sona erdi, applications closed]
 
+# Başvurduğun ilanlar: başlığında bu ifade geçenler panoda "Başvuruldu" olarak işaretlenir,
+# listenin sonuna iner ve takvimden çıkar. (Büyük/küçük harf ve Türkçe karakter fark etmez.)
+applied:
+  - a Yetenek 3
+
 # Firma adları: toplayıcı sitelerde (Kampüsüm vb.) yalnızca bu firmaların ilanları tutulur,
 # haber aramaları da bu adlarla yapılır (news: false ile haberden çıkarılabilir).
 companies:
