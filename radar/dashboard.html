@@ -143,7 +143,9 @@ for (const it of DATA.items) {
   const prev = seenKey.get(k);
   if (!prev) { seenKey.set(k, {...it, sources: [it.source]}); continue; }
   prev.sources.push(it.source);
-  if (it.kind === "watch" || (it.active && !prev.active)) seenKey.set(k, {...it, sources: prev.sources});
+  const deadline = prev.deadline || it.deadline;  // tarih hangi kopyada bulunduysa onu kullan
+  if (it.kind === "watch" || (it.active && !prev.active)) seenKey.set(k, {...it, sources: prev.sources, deadline});
+  else prev.deadline = deadline;
 }
 const items = [...seenKey.values()].map(it => ({...it, isNew: it.first_seen > newSince,
   hay: fold([it.title, it.company, ...it.sources, it.publisher].join(" "))}));

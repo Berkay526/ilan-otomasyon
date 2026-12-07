@@ -2,8 +2,8 @@ name: ilan-radar
 
 on:
   schedule:
-    # Her 3 saatte bir (UTC). Türkiye saatiyle 02:23, 05:23, 08:23 ... 23:23.
-    - cron: "23 */3 * * *"
+    # Saatte bir (GitHub zamanlanmış çalıştırmaları yoğunlukta atlayabiliyor; sık tetik bunu telafi eder).
+    - cron: "17 * * * *"
   workflow_dispatch: {}   # Actions sekmesinden elle çalıştırma
 
 permissions:
