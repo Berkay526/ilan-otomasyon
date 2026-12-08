@@ -6,7 +6,7 @@ from pathlib import Path
 
 TEMPLATE = Path(__file__).with_name("dashboard.html")
 FIELDS = ("id", "title", "url", "source", "kind", "company", "tags", "student", "field", "status",
-          "deadline", "published", "publisher", "first_seen", "last_seen", "active", "applied")
+          "deadline", "published", "publisher", "first_seen", "last_seen", "active", "applied", "sector")
 
 
 def write(state: dict, out: Path) -> None:

@@ -43,6 +43,7 @@ class Classifier:
     jobby: list[re.Pattern]
     closed: list[re.Pattern]
     companies: list[tuple[str, list[re.Pattern]]] = field(default_factory=list)
+    sectors: dict[str, str] = field(default_factory=dict)
 
     @classmethod
     def from_config(cls, cfg: dict) -> "Classifier":
@@ -55,6 +56,7 @@ class Classifier:
             closed=compile_list(kw.get("closed")),
             companies=[(c["name"], compile_list([c["name"], *c.get("aliases", [])]))
                        for c in cfg.get("companies", [])],
+            sectors={c["name"]: c.get("sector") for c in cfg.get("companies", []) if c.get("sector")},
         )
 
     def tags(self, text: str) -> list[str]:

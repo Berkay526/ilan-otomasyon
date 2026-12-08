@@ -79,6 +79,7 @@
   <div class="controls">
     <div class="row">
       <input type="search" id="q" placeholder="Ara: firma, pozisyon, RF, gömülü…">
+      <select id="sector"><option value="">Tüm sektörler</option></select>
       <select id="company"><option value="">Tüm firmalar</option></select>
     </div>
     <div class="row" id="chips"></div>
@@ -158,6 +159,7 @@ function base(it) {
   if (it.deadline && daysTo(it.deadline) < 0 && !$("showOff").checked) return false;
   if (!$("showAll").checked && !it.student) return false;
   if ($("onlyField").checked && !it.field) return false;
+  const sec = $("sector").value; if (sec && it.sector !== sec) return false;
   const c = $("company").value; if (c && it.company !== c) return false;
   const q = fold($("q").value.trim()); if (q && !q.split(/\s+/).every(w => it.hay.includes(w))) return false;
   return true;
@@ -184,11 +186,12 @@ function render() {
       !it.active && it.kind !== "news" ? `<span class="b gray">sayfadan kalktı</span>` : "",
       dl !== null ? `<span class="b ${dl <= 7 ? "dl" : "gray"}">son: ${trDate(it.deadline)}${dl >= 0 && dl <= 7 ? ` (${dl} gün)` : ""}</span>` : "",
     ].join("");
+    const secB = it.sector ? `<span class="b gray">${esc(it.sector)}</span>` : "";
     const who = it.kind === "news" ? [it.company, it.publisher].filter(Boolean).join(" · ") : (it.company || "");
     return `<li class="it ${it.isNew && !it.applied ? "isnew" : ""} ${it.applied ? "applied" : ""} ${(!it.active || it.status === "closed") ? "off" : ""}">
       <a class="t" href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener">${esc(it.title)}</a>
       <div class="side"><button class="x" data-hide="${esc(it.id)}" title="${hidden.has(it.id) ? "Geri getir" : "Gizle"}">${hidden.has(it.id) ? "↺" : "×"}</button></div>
-      <div class="sub">${who ? `<b>${esc(who)}</b>` : ""}${badges}<span>· ${esc([...new Set(it.sources)].join(", "))} · ${ago(it.published || it.first_seen)}</span></div>
+      <div class="sub">${who ? `<b>${esc(who)}</b>` : ""}${secB}${badges}<span>· ${esc([...new Set(it.sources)].join(", "))} · ${ago(it.published || it.first_seen)}</span></div>
     </li>`;
   }).join("") : `<li class="empty">Bu filtrede ilan yok.</li>`;
 
@@ -210,8 +213,16 @@ function renderHealth() {
     <td>${x.count ?? "—"}</td><td>${esc(x.via || "—")}</td><td>${ago(x.last_ok)}</td></tr>`).join("");
 }
 
-const companies = [...new Set(items.filter(i => i.company).map(i => i.company))].sort((a, b) => a.localeCompare(b, "tr"));
-$("company").insertAdjacentHTML("beforeend", companies.map(c => `<option>${esc(c)}</option>`).join(""));
+function fillCompanies() {
+  const sec = $("sector").value, cur = $("company").value;
+  const cs = [...new Set(items.filter(i => i.company && (!sec || i.sector === sec)).map(i => i.company))].sort((a, b) => a.localeCompare(b, "tr"));
+  $("company").innerHTML = `<option value="">Tüm firmalar</option>` + cs.map(c => `<option${c === cur ? " selected" : ""}>${esc(c)}</option>`).join("");
+}
+const sectors = [...new Set(items.map(i => i.sector).filter(Boolean))].sort((a, b) => a.localeCompare(b, "tr"));
+$("sector").insertAdjacentHTML("beforeend", sectors.map(c => `<option>${esc(c)}</option>`).join(""));
+$("sector").value = store.get("sector", "");
+if ($("sector").value !== store.get("sector", "")) $("sector").value = "";
+fillCompanies();
 $("updated").textContent = "Son tarama: " + ago(DATA.generated);
 if (location.protocol.startsWith("http")) {
   const ics = location.host + location.pathname.replace(/[^/]*$/, "") + "takvim.ics";
@@ -221,6 +232,7 @@ if (location.protocol.startsWith("http")) {
 for (const id of ["onlyField", "showAll", "showOff"]) { $(id).checked = store.get(id, false); }
 document.addEventListener("input", e => {
   if (["onlyField", "showAll", "showOff"].includes(e.target.id)) store.set(e.target.id, e.target.checked);
+  if (e.target.id === "sector") { store.set("sector", e.target.value); fillCompanies(); }
   render();
 });
 document.addEventListener("click", e => {

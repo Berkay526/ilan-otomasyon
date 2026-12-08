@@ -7,7 +7,7 @@ settings:
   browser_min_text: 400    # HTTP ile bundan az görünür metin gelirse -> tarayıcı
   stale_days: 45           # sayfadan kalkmış ilan bu kadar gün sonra silinir
   fail_alert_after: 3      # kaynak üst üste bu kadar kez okunamazsa bildirim gelir
-  auto_watch_max: 30       # Youthall'da otomatik izlenecek en fazla program sayfası
+  auto_watch_max: 80       # Youthall'da otomatik izlenecek en fazla program sayfası
 
 keywords:
   # Öğrenciye yönelik ilan türleri. Panodaki filtreler bu etiketlerden gelir.
@@ -46,22 +46,45 @@ applied:
 # Firma adları: toplayıcı sitelerde (Kampüsüm vb.) yalnızca bu firmaların ilanları tutulur,
 # haber aramaları da bu adlarla yapılır (news: false ile haberden çıkarılabilir).
 companies:
-  - {name: ASELSAN}
-  - {name: TEI, aliases: [TUSAŞ Motor, TUSAS Motor]}
-  - {name: TUSAŞ, aliases: [TUSAS, TAI, Türk Havacılık ve Uzay]}
-  - {name: ROKETSAN}
-  - {name: HAVELSAN, aliases: [HTR]}
-  - {name: STM, aliases: [STM Savunma, StarTeaM]}
-  - {name: FNSS}
-  - {name: MKE, aliases: [Makine ve Kimya Endüstrisi]}
-  - {name: Enerjisa, aliases: [Başkent EDAŞ, Baskent Elektrik]}
-  - {name: TÜBİTAK, aliases: [TUBITAK, SAGE, BİLGEM, BILGEM]}
-  - {name: Türksat, aliases: [TURKSAT]}
-  - {name: ASPİLSAN, aliases: [ASPILSAN]}
-  - {name: SDT, aliases: [SDT Uzay]}
-  - {name: Milsoft, news: false}
-  - {name: ASFAT, news: false}
-  - {name: Nurol Makina, news: false}
+  # sector: panodaki sektör filtresi. Savunma/Enerji firmaları Ankara odaklı; diğer sektörler tüm Türkiye.
+  - {name: ASELSAN, sector: Savunma}
+  - {name: TEI, aliases: [TUSAŞ Motor, TUSAS Motor], sector: Savunma}
+  - {name: TUSAŞ, aliases: [TUSAS, TAI, Türk Havacılık ve Uzay], sector: Savunma}
+  - {name: ROKETSAN, sector: Savunma}
+  - {name: HAVELSAN, aliases: [HTR], sector: Savunma}
+  - {name: STM, aliases: [STM Savunma, StarTeaM], sector: Savunma}
+  - {name: FNSS, sector: Savunma}
+  - {name: MKE, aliases: [Makine ve Kimya Endüstrisi], sector: Savunma}
+  - {name: TÜBİTAK, aliases: [TUBITAK, SAGE, BİLGEM, BILGEM], sector: Savunma}
+  - {name: ASPİLSAN, aliases: [ASPILSAN], sector: Savunma}
+  - {name: SDT, aliases: [SDT Uzay], sector: Savunma}
+  - {name: Milsoft, news: false, sector: Savunma}
+  - {name: ASFAT, news: false, sector: Savunma}
+  - {name: Nurol Makina, news: false, sector: Savunma}
+  - {name: Enerjisa, aliases: [Başkent EDAŞ, Baskent Elektrik], sector: Enerji}
+  # Beyaz eşya
+  - {name: Beko, aliases: [Arçelik, Arcelik], sector: Beyaz Eşya}
+  - {name: BSH, aliases: [B/S/H, BSH Türkiye, Profilo], sector: Beyaz Eşya}
+  - {name: Vestel, sector: Beyaz Eşya}
+  # Otomotiv
+  - {name: Ford Otosan, aliases: [FordOtosan, Ford Trucks], sector: Otomotiv}
+  - {name: TOFAŞ, aliases: [TOFAS], sector: Otomotiv}
+  - {name: Oyak Renault, aliases: [Renault], sector: Otomotiv}
+  - {name: Mercedes-Benz Türk, aliases: [Mercedes-Benz, Mercedes Benz, Daimler Truck], sector: Otomotiv}
+  - {name: Bosch, sector: Otomotiv}
+  - {name: Togg, aliases: [TOGG], sector: Otomotiv}
+  - {name: Otokar, sector: Otomotiv}
+  - {name: Hyundai Assan, aliases: [Hyundai], sector: Otomotiv, news: false}
+  - {name: Toyota Türkiye, aliases: [Toyota], sector: Otomotiv, news: false}
+  # Telekomünikasyon
+  - {name: Turkcell, sector: Telekom}
+  - {name: Türk Telekom, aliases: [Turk Telekom, TurkTelekom], sector: Telekom}
+  - {name: Vodafone, sector: Telekom}
+  - {name: Türksat, aliases: [TURKSAT], sector: Telekom}
+  - {name: Huawei, sector: Telekom, news: false}
+  - {name: Ericsson, sector: Telekom}
+  - {name: Netaş, aliases: [Netas], sector: Telekom}
+  - {name: Nokia, sector: Telekom, news: false}
 
 # Kaynaklar.
 #   kind: official   -> firmanın kendi sayfası (tüm ilanlar alınır)
@@ -74,7 +97,7 @@ sources:
   # Savunma Kariyer, Youthall, Kampüsüm ve haber akışından geliyor.
 
   # --- Savunma Kariyer: ilan listesi sayfası (en son güncellenen ilanlar üstte; her taramada yeniler yakalanır)
-  - {name: Savunma Kariyer, kind: aggregator, mode: browser, url: "https://www.savunmakariyer.com/ilanlar",
+  - {name: Savunma Kariyer, kind: aggregator, mode: browser, sector: Savunma, url: "https://www.savunmakariyer.com/ilanlar",
      keep_unknown_companies: true, locations: [Ankara]}
 
   # --- Çok firmalı siteler
@@ -94,6 +117,36 @@ sources:
      auto_watch: "/(yetenek-programlari|talent-programs)/[a-z0-9-]+", link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(enerjisa-)|enerjisaenerji/[^/?#]+_\\d+)"}
   - {name: Youthall – Enerjisa Üretim, kind: aggregator, company: Enerjisa, url: "https://www.youthall.com/tr/enerjisauretim/jobs",
      auto_watch: "/(yetenek-programlari|talent-programs)/[a-z0-9-]+", link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(enerjisa-)|enerjisauretim/[^/?#]+_\\d+)"}
+  # Beyaz eşya / otomotiv / telekom (Youthall)
+  - {name: Youthall – Beko, kind: aggregator, company: Beko, url: "https://www.youthall.com/tr/beko/jobs",
+     auto_watch: "/(yetenek-programlari|talent-programs)/[a-z0-9-]+", link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(beko-|arcelik-)|beko/[^/?#]+_\\d+)"}
+  - {name: Youthall – BSH, kind: aggregator, company: BSH, url: "https://www.youthall.com/tr/Bshik/jobs",
+     auto_watch: "/(yetenek-programlari|talent-programs)/[a-z0-9-]+", link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(bsh-|b-s-h-)|Bshik/[^/?#]+_\\d+)"}
+  - {name: Youthall – Vestel, kind: aggregator, company: Vestel, url: "https://www.youthall.com/tr/vestel/jobs",
+     auto_watch: "/(yetenek-programlari|talent-programs)/[a-z0-9-]+", link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(vestel-)|vestel/[^/?#]+_\\d+)"}
+  - {name: Youthall – Ford Otosan, kind: aggregator, company: Ford Otosan, url: "https://www.youthall.com/tr/FordOtosan/jobs",
+     auto_watch: "/(yetenek-programlari|talent-programs)/[a-z0-9-]+", link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(ford-otosan-|fordotosan-)|FordOtosan/[^/?#]+_\\d+)"}
+  - {name: Youthall – TOFAŞ, kind: aggregator, company: TOFAŞ, url: "https://www.youthall.com/tr/tofas/jobs",
+     auto_watch: "/(yetenek-programlari|talent-programs)/[a-z0-9-]+", link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(tofas-)|tofas/[^/?#]+_\\d+)"}
+  - {name: Youthall – Oyak Renault, kind: aggregator, company: Oyak Renault, url: "https://www.youthall.com/tr/OyakRenault/jobs",
+     auto_watch: "/(yetenek-programlari|talent-programs)/[a-z0-9-]+", link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(oyak-renault-)|OyakRenault/[^/?#]+_\\d+)"}
+  - {name: Youthall – Mercedes-Benz Türk, kind: aggregator, company: Mercedes-Benz Türk, url: "https://www.youthall.com/tr/MercedesBenzTurk/jobs",
+     auto_watch: "/(yetenek-programlari|talent-programs)/[a-z0-9-]+", link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(mercedes-)|MercedesBenzTurk/[^/?#]+_\\d+)"}
+  - {name: Youthall – Bosch, kind: aggregator, company: Bosch, url: "https://www.youthall.com/tr/bosch/jobs",
+     auto_watch: "/(yetenek-programlari|talent-programs)/[a-z0-9-]+", link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(bosch-)|bosch/[^/?#]+_\\d+)"}
+  - {name: Youthall – Turkcell, kind: aggregator, company: Turkcell, url: "https://www.youthall.com/tr/Turkcell/jobs",
+     auto_watch: "/(yetenek-programlari|talent-programs)/[a-z0-9-]+", link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(turkcell-)|Turkcell/[^/?#]+_\\d+)"}
+  - {name: Youthall – Türk Telekom, kind: aggregator, company: Türk Telekom, url: "https://www.youthall.com/tr/TurkTelekom/jobs",
+     auto_watch: "/(yetenek-programlari|talent-programs)/[a-z0-9-]+", link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(turk-telekom-)|TurkTelekom/[^/?#]+_\\d+)"}
+  - {name: Youthall – Vodafone, kind: aggregator, company: Vodafone, url: "https://www.youthall.com/tr/vodafone/jobs",
+     auto_watch: "/(yetenek-programlari|talent-programs)/[a-z0-9-]+", link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(vodafone-)|vodafone/[^/?#]+_\\d+)"}
+  - {name: Youthall – Huawei, kind: aggregator, company: Huawei, url: "https://www.youthall.com/tr/huawei/jobs",
+     auto_watch: "/(yetenek-programlari|talent-programs)/[a-z0-9-]+", link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(huawei-)|huawei/[^/?#]+_\\d+)"}
+  # Youthall genel staj / yeni mezun listeleri (yalnızca yukarıdaki firmalar)
+  - {name: Youthall – Staj ilanları, kind: aggregator, url: "https://www.youthall.com/tr/is-ilanlari/stajyer/",
+     link_pattern: "youthall\\.com/(tr|en)/[A-Za-z0-9-]+/[^/?#]+_\\d+"}
+  - {name: Youthall – Yeni mezun ilanları, kind: aggregator, url: "https://www.youthall.com/tr/is-ilanlari/yeni-mezun/",
+     link_pattern: "youthall\\.com/(tr|en)/[A-Za-z0-9-]+/[^/?#]+_\\d+"}
 
   # --- Sezonluk programlar (sayfa sabit; açılınca/tarih değişince haber verir)
   - {name: "Program: ASELSAN a Yetenek Yaz Stajı", kind: watch, company: ASELSAN, tags: [staj],

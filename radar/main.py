@@ -190,6 +190,7 @@ def to_records(src: dict, raw: list[dict], clf: Classifier, settings: dict) -> l
             "tags": src.get("tags") or clf.tags(f"{title} {page[:600]}") or ["aday"], "student": True,
             "field": clf.is_field(title), "status": "closed" if clf.is_closed(page) else "open",
             "deadline": find_deadline(page, year), "published": None, "publisher": None,
+            "sector": clf.sectors.get(src.get("company")) or src.get("sector"),
         }]
 
     pattern = re.compile(src["link_pattern"]) if src.get("link_pattern") else None
@@ -234,6 +235,7 @@ def to_records(src: dict, raw: list[dict], clf: Classifier, settings: dict) -> l
             "status": "closed" if clf.is_closed(ctx[:300]) else "open",
             "deadline": find_deadline(ctx, year), "published": r.get("published"),
             "publisher": r.get("publisher"),
+            "sector": clf.sectors.get(company) or src.get("sector"),
         })
     uniq = {}
     for rec in out:
@@ -242,7 +244,7 @@ def to_records(src: dict, raw: list[dict], clf: Classifier, settings: dict) -> l
 
 
 # ---------------------------------------------------------------- durum güncelleme
-UPDATABLE = ("title", "url", "company", "tags", "student", "field", "status", "deadline", "publisher")
+UPDATABLE = ("title", "url", "company", "tags", "student", "field", "status", "deadline", "publisher", "sector")
 
 
 def merge(state: dict, src: dict, records, via, err, fail_alert: int, n_raw: int = 0):
@@ -301,7 +303,7 @@ def enrich_deadlines(state: dict, settings: dict) -> int:
              if it.get("student") and it.get("active") and not it.get("deadline")
              and it.get("kind") in ("official", "aggregator") and it["url"].startswith("http")
              and not (store.parse_iso(it.get("detail_checked")) and now - store.parse_iso(it["detail_checked"]) < week)]
-    cands = cands[: settings.get("detail_max", 15)]
+    cands = cands[: settings.get("detail_max", 25)]
     if not cands:
         return 0
     timeout = settings.get("timeout", 25)
