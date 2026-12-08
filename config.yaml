@@ -143,9 +143,9 @@ sources:
   - {name: Youthall – Huawei, kind: aggregator, company: Huawei, url: "https://www.youthall.com/tr/huawei/jobs",
      auto_watch: "/(yetenek-programlari|talent-programs)/[a-z0-9-]+", link_pattern: "youthall\\.com/(tr|en)/((yetenek-programlari|talent-programs)/(huawei-)|huawei/[^/?#]+_\\d+)"}
   # Youthall genel staj / yeni mezun listeleri (yalnızca yukarıdaki firmalar)
-  - {name: Youthall – Staj ilanları, kind: aggregator, url: "https://www.youthall.com/tr/is-ilanlari/stajyer/",
+  - {name: Youthall – Staj ilanları, kind: aggregator, mode: browser, url: "https://www.youthall.com/tr/is-ilanlari/stajyer/",
      link_pattern: "youthall\\.com/(tr|en)/[A-Za-z0-9-]+/[^/?#]+_\\d+"}
-  - {name: Youthall – Yeni mezun ilanları, kind: aggregator, url: "https://www.youthall.com/tr/is-ilanlari/yeni-mezun/",
+  - {name: Youthall – Yeni mezun ilanları, kind: aggregator, mode: browser, url: "https://www.youthall.com/tr/is-ilanlari/yeni-mezun/",
      link_pattern: "youthall\\.com/(tr|en)/[A-Za-z0-9-]+/[^/?#]+_\\d+"}
 
   # --- Sezonluk programlar (sayfa sabit; açılınca/tarih değişince haber verir)
