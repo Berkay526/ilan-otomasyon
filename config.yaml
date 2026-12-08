@@ -171,7 +171,7 @@ news:
   enabled: true
   max_age_days: 10
   keep_days: 21
-  group_size: 4
+  group_size: 6
   terms: [staj, stajyer, '"aday mühendis"', '"aday mühendislik"', '"yarı zamanlı"', '"genç yetenek"',
           '"yetenek programı"', '"staj programı"']
   extra_queries:

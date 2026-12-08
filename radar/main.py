@@ -10,6 +10,7 @@ Kullanım:
 from __future__ import annotations
 
 import argparse
+import time
 import re
 import logging
 import sys
@@ -97,7 +98,18 @@ def fetch_all(sources, state, settings, browser: Browser):
     need_browser = [s for s in sources if s["mode"] == "browser"
                     or (s["mode"] == "auto" and state["sources"].get(s["name"], {}).get("via") == "browser")]
     nb_names = {s["name"] for s in need_browser}
-    http_srcs = [s for s in sources if s["name"] not in nb_names]
+    rss_srcs = [s for s in sources if s["mode"] == "rss" and s["name"] not in nb_names]
+    http_srcs = [s for s in sources if s["name"] not in nb_names and s["mode"] != "rss"]
+
+    # Haber akışları aynı sunucuya gider: sırayla ve arada beklemeyle (429 'çok fazla istek' olmasın).
+    for src in rss_srcs:
+        for attempt in range(2):
+            body, via, err, _ = fetch_http(src, min_links, min_text, timeout)
+            if not (err and "429" in err) or attempt:
+                break
+            time.sleep(8)
+        results[src["name"]] = (body, via, err)
+        time.sleep(1.5)
 
     with ThreadPoolExecutor(max_workers=8) as ex:
         for src, res in zip(http_srcs, ex.map(lambda s: fetch_http(s, min_links, min_text, timeout), http_srcs)):
